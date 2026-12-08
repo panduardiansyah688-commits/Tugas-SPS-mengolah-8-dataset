@@ -1,0 +1,5 @@
+[workspace]
+members = [
+    "enose-dsp",
+]
+resolver = "2"

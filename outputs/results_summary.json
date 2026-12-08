@@ -1,0 +1,192 @@
+{
+  "table_1_1": {
+    "beef": {
+      "recordings": 12,
+      "channels": 11,
+      "median_N": 2220,
+      "fs_hz": 0.016666666666666666
+    },
+    "pork": {
+      "recordings": 420,
+      "channels": 8,
+      "median_N": 60,
+      "fs_hz": 0.5
+    },
+    "nh3_h2": {
+      "recordings": 35,
+      "channels": 10,
+      "median_N": 1501,
+      "fs_hz": 1.0
+    },
+    "explosives": {
+      "recordings": 420,
+      "channels": 6,
+      "median_N": 300,
+      "fs_hz": 1.0
+    },
+    "polymer": {
+      "recordings": 1,
+      "channels": 56,
+      "median_N": 3800,
+      "fs_hz": 0.03333333333333333
+    },
+    "ob": {
+      "recordings": 99,
+      "channels": 30,
+      "median_N": 15,
+      "fs_hz": 5.0
+    },
+    "calibration": {
+      "recordings": 419,
+      "channels": 39,
+      "median_N": 1454,
+      "fs_hz": 1.0
+    },
+    "fruit": {
+      "recordings": 276,
+      "channels": 6,
+      "median_N": 59,
+      "fs_hz": 1.1678968513500887e-05
+    }
+  },
+  "chapter_2": {
+    "calibration_gt_1pct_lt_neg1000": 6,
+    "calibration_gt_1pct_files": [
+      "20220118-yisuanyizhi-30ppm-1",
+      "20220119-yichun-50ppm-1",
+      "20220415-yichun-30ppm-3",
+      "20220419-siqingfunan-100ppm-2",
+      "20220426-anqi-30ppm-1",
+      "20220429-yiquan-100ppm-5"
+    ],
+    "beef_ma15_snr_db": 19.669000642961354,
+    "polymer_detected_onsets": 23
+  },
+  "chapter_3": {
+    "calibration_sample_and_hold_repeat_frac": 0.14773759344155782,
+    "explosives_dft_k32_acc": 68.57142857142857,
+    "explosives_time_4feat_acc": 57.61904761904763
+  },
+  "chapter_4": {
+    "explosives_causal_peak_shift_s": -11
+  },
+  "table_5_1": {
+    "pork": {
+      "raw_knn": [
+        85.23809523809523,
+        5.460640448180812
+      ],
+      "sg_knn": [
+        81.9047619047619,
+        4.726055533637909
+      ],
+      "sg_lda": [
+        89.04761904761904,
+        3.1406918948268894
+      ]
+    },
+    "explosives": {
+      "sg_time_knn": [
+        57.61904761904763,
+        4.2989214488732825
+      ],
+      "sg_time_lda": [
+        60.47619047619047,
+        2.308418979722064
+      ],
+      "dft_32_knn": 68.57142857142857
+    },
+    "calibration": {
+      "b1_raw_knn": [
+        84.0301974448316,
+        7.002049226694015
+      ],
+      "b1_hampel_sg_knn": [
+        86.42276422764228,
+        7.011521189747914
+      ],
+      "b1_hampel_sg_lda": [
+        99.02439024390245,
+        1.9512195121951208
+      ],
+      "train_b1_test_b2_lda": 7.766990291262135
+    },
+    "beef": {
+      "random_knn": [
+        99.76351351351352,
+        0.025459196633348884
+      ],
+      "random_lda": [
+        79.07657657657657,
+        0.22999209732793605
+      ],
+      "loco_knn": [
+        64.53078078078077,
+        19.32146687062043
+      ],
+      "loco_lda": [
+        75.4466966966967,
+        7.783054251290014
+      ]
+    },
+    "nh3_h2": {
+      "r2_nh3": 0.965865067035807,
+      "r2_h2": 0.9883856347315577,
+      "rmse_nh3": 18.52350072986874,
+      "rmse_h2": 10.857987139164834
+    }
+  },
+  "table_6_3": {
+    "Konvolusi, M = 101": {
+      "python_ms": 0.28581499996107596,
+      "rust_ms": 0.2868949999992765,
+      "ratio_py_over_rust": 0.9962355564293444
+    },
+    "FFT radix-2": {
+      "python_ms": 8.727870000029725,
+      "rust_ms": 0.8748100000047998,
+      "ratio_py_over_rust": 9.976874978546013
+    },
+    "DFT langsung O(N^2)": {
+      "python_ms": 11.153820000072301,
+      "rust_ms": 3.8198199999897042,
+      "ratio_py_over_rust": 2.919985758518036
+    },
+    "lfilter IIR orde 4": {
+      "python_ms": 6.213220000002669,
+      "rust_ms": 0.2715266666806807,
+      "ratio_py_over_rust": 22.882540694647517
+    },
+    "filtfilt IIR orde 4": {
+      "python_ms": 12.20909000003303,
+      "rust_ms": 0.28790000005756156,
+      "ratio_py_over_rust": 42.407398393858955
+    },
+    "Median, k = 9": {
+      "python_ms": 42.7406400000109,
+      "rust_ms": 0.568599999860453,
+      "ratio_py_over_rust": 75.16820262135138
+    },
+    "Hampel, k = 9": {
+      "python_ms": 93.22037999991153,
+      "rust_ms": 0.6885599999804981,
+      "ratio_py_over_rust": 135.38454165584957
+    }
+  },
+  "chapter_5_silhouettes": {
+    "acetaldehyde": 0.3948676991949569,
+    "acetic_acid": 0.37481320026463116,
+    "acetone": 0.3745609578378375,
+    "ammonia": 0.22155962167846496,
+    "benzene": 0.3708852546145869,
+    "ethanol": 0.09755984539572529,
+    "ethyl_acetate": 0.47827609238591223,
+    "formaldehyde": 0.44284008461350927,
+    "isopropanol": 0.26500027509852864,
+    "n-butylamine": 0.459823530229054,
+    "n-hexane": 0.26715822246150134,
+    "tetrachloroethylene": 0.5082528725462835,
+    "tetrahydrofuran": 0.11820238292186434,
+    "toluene": 0.42188201043751977
+  }
+}

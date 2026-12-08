@@ -1,0 +1,14 @@
+[package]
+name = "enose-gui"
+version = "0.1.0"
+edition = "2021"
+description = "Native cxx-qt QML frontend using pure Rust enose-dsp (requires Qt 6 C++ SDK & qmake)"
+
+[dependencies]
+cxx = "1.0"
+cxx-qt = "0.7"
+cxx-qt-lib = { version = "0.7", features = ["qt_qml", "qt_gui"] }
+enose-dsp = { path = "../enose-dsp" }
+
+[build-dependencies]
+cxx-qt-build = "0.7"

@@ -1,0 +1,45 @@
+# Python bytecode, env & test cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Build / packaging outputs (distribusi .exe disarankan melalui GitHub Releases)
+build/
+dist/
+*.exe
+*.lnk
+*.whl
+*.spec
+
+# Rust compilation artifacts
+rust/target/
+
+# Dataset mentah (>300 MB melebihi batas ukuran GitHub; gunakan sample_data/ atau GitHub Releases)
+Datasets/
+Datasets.zip
+*.zip
+*.tar.gz
+*.7z
+
+# Screenshot eksperimen sementara (tetap pertahankan fig*.png, gui_tab*.png, dan *.json)
+outputs/dev_*.png
+outputs/exe_*.png
+outputs/final_*.png
+outputs/new_ui_*.png
+outputs/zoom_test_*.png
+outputs/beef_dft16_tab5.png
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

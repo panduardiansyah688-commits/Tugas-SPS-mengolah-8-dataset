@@ -1,0 +1,21 @@
+[package]
+name = "enose-dsp"
+version = "0.1.0"
+edition = "2021"
+description = "Pure Rust DSP core for E-Nose Signal Lab (SPS Lanjut)"
+
+[lib]
+name = "enose_dsp"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "enose-cli"
+path = "src/bin/enose_cli.rs"
+
+[features]
+default = []
+python = ["dep:pyo3", "dep:numpy"]
+
+[dependencies]
+pyo3 = { version = "0.24", features = ["extension-module"], optional = true }
+numpy = { version = "0.24", optional = true }
