@@ -1,0 +1,738 @@
+% !TEX program = pdflatex
+\documentclass[11pt,a4paper,oneside]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% Times New Roman (standar LaTeX universal; jika memakai XeLaTeX dapat diganti fontspec + Times New Roman)
+\usepackage{mathptmx}
+\usepackage{geometry}
+\geometry{top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black]{hyperref}
+
+\renewcommand{\contentsname}{DAFTAR ISI}
+\renewcommand{\listtablename}{DAFTAR TABEL}
+\renewcommand{\listfigurename}{DAFTAR GAMBAR}
+\renewcommand{\bibname}{DAFTAR PUSTAKA}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\tablename}{Tabel}
+
+% Penomoran Bab pakai Romawi (BAB I..V), sedangkan Subbab, Tabel, dan Gambar pakai Arab (1.1, 4.1, dst.)
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\arabic{chapter}.\arabic{section}}
+\renewcommand{\thesubsection}{\arabic{chapter}.\arabic{section}.\arabic{subsection}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\renewcommand{\theequation}{\arabic{chapter}.\arabic{equation}}
+
+% Format Judul Bab (terpusat, kapital tebal, warna hitam) sesuai standar laporan
+\titleformat{\chapter}[display]
+  {\centering\normalfont\fontsize{13}{16}\selectfont\bfseries\color{black}}
+  {BAB \thechapter}
+  {4pt}
+  {\MakeUppercase}
+\titleformat{name=\chapter,numberless}[block]
+  {\centering\normalfont\fontsize{13}{16}\selectfont\bfseries\color{black}}
+  {}
+  {0pt}
+  {}
+\titlespacing*{\chapter}{0pt}{0pt}{16pt}
+
+\titleformat{\section}
+  {\normalfont\fontsize{11.5}{14}\selectfont\bfseries\color{black}}
+  {\thesection}
+  {1em}
+  {}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+\linespread{1.25}
+\setlength{\parindent}{0.8cm}
+\setlength{\parskip}{0.35em}
+\pagestyle{plain}
+\captionsetup{font=small,labelfont=bf}
+
+% Identitas Dokumen
+\newcommand{\JudulTugas}{PENGOLAHAN SINYAL ELECTRONIC NOSE MULTI-DATASET DENGAN ARSITEKTUR HIBRIDA PYTHON--RUST (PYO3) DAN ANTARMUKA QML}
+\newcommand{\NamaPenulis}{PANDU ARVIANSYAH}
+\newcommand{\NRPPenulis}{2042251002}
+\newcommand{\EmailPenulis}{2042251002@student.its.ac.id}
+\newcommand{\MataKuliah}{Sistem Pengolahan Sinyal}
+\newcommand{\Departemen}{DEPARTEMEN TEKNIK INSTRUMENTASI}
+\newcommand{\Fakultas}{FAKULTAS VOKASI}
+\newcommand{\Institusi}{INSTITUT TEKNOLOGI SEPULUH NOPEMBER}
+\newcommand{\RepoGitHub}{\url{https://github.com/panduardiansyah688-commits/Tugas-SPS-mengolah-8-dataset}}
+
+\begin{document}
+\color{black}
+
+% ==============================================================================
+% HALAMAN SAMPUL
+% ==============================================================================
+\begin{titlepage}
+    \centering
+    \setlength{\parindent}{0pt}
+    \vspace*{0.5cm}
+    {\fontsize{14}{18}\selectfont\bfseries \JudulTugas\par}
+
+    \vspace{1.8cm}
+    {\fontsize{12.5}{15}\selectfont\bfseries LAPORAN TUGAS SPS\par}
+    \vspace{0.5cm}
+    {\normalsize
+    Disusun Untuk Memenuhi Tugas Mata Kuliah \MataKuliah\\
+    Pada Departemen Teknik Instrumentasi Fakultas Vokasi\\
+    Institut Teknologi Sepuluh Nopember\par}
+
+    \vspace{1.6cm}
+    \includegraphics[width=4.8cm]{figures/logo_its.png}\par
+    \vspace{1.6cm}
+
+    {\normalsize\bfseries
+    Oleh:\\[0.35cm]
+    \NamaPenulis\\[0.15cm]
+    NRP \NRPPenulis\par}
+
+    \vfill
+    {\fontsize{12}{15}\selectfont\bfseries
+    \Departemen\\
+    \Fakultas\\
+    \Institusi\\
+    2026\par}
+\end{titlepage}
+
+% ==============================================================================
+% FRONTMATTER: DAFTAR ISI, DAFTAR TABEL, DAFTAR GAMBAR
+% ==============================================================================
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\addcontentsline{toc}{chapter}{DAFTAR TABEL}
+\listoftables
+\clearpage
+\addcontentsline{toc}{chapter}{DAFTAR GAMBAR}
+\listoffigures
+\clearpage
+
+\pagenumbering{arabic}
+
+% ==============================================================================
+% BAB I PENDAHULUAN
+% ==============================================================================
+\chapter{PENDAHULUAN}
+
+\section{Latar Belakang}
+Sensor gas elektronik (\textit{Electronic Nose} atau \textit{E-Nose}) adalah instrumen analitik bio-inspirasi yang meniru prinsip kerja sistem olfaksi mamalia menggunakan larik elemen pengindera kimia berselektivitas parsial (\textit{cross-reactive sensor array}) yang digabungkan dengan algoritma pemrosesan sinyal dan pengenalan pola \cite{persaud1982,gardner1994}. Pada arsitektur instrumentasi praktis, larik tersebut umumnya dibangun dari sensor semikonduktor oksida logam (\textit{Metal Oxide Semiconductor}, MOS), sensor komposit polimer konduktif, maupun sensor optik-spektral pendamping untuk memetakan profil senyawa organik volatil (\textit{volatile organic compounds}, VOC) yang kompleks tanpa memerlukan pemisahan kromatografi konvensional \cite{lonergan1996,marco2012}. Pendekatan multikanal ini telah terbukti aplikatif pada berbagai bidang rekayasa, mulai dari pemantauan mutu pangan dan deteksi pemalsuan daging hingga pengawasan keselamatan bahan kimia serta pemantauan kematangan produk hortikultura \cite{wijaya2019,sarno2020,huang2017}.
+
+Dari sudut pandang rekayasa pengolahan sinyal digital (DSP), karakteristik sinyal \textit{E-Nose} memiliki tantangan fisika dan numerik yang jauh berbeda dibandingkan sinyal audio, getaran mekanik, maupun telekomunikasi berfrekuensi tinggi \cite{marco2012}. Respons transien kimia dikendalikan oleh difusi fasa gas, kinetika adsorpsi--desorpsi pada permukaan semikonduktor, serta inersia termal elemen pemanas dengan skala waktu konstan detik hingga puluhan menit, sehingga menghasilkan sinyal lambat yang bersifat non-stasioner \cite{fonollosa2015}. Di samping itu, rekaman lapangan sering tercemar oleh gangguan realistis berupa titik jenuh ekstrem akibat kegagalan pembebanan ADC (\textit{saturation dropout}), lonjakan impulsif (\textit{spikes}), kuantisasi resolusi kasar bilangan bulat, efek tangga \textit{sample-and-hold} pada akuisisi mikrokontroler, pergeseran garis dasar jangka panjang (\textit{sensor drift}) lintas periode kalibrasi, hingga pencuplikan waktu yang tidak seragam \cite{wijaya2019,vergara2012}.
+
+Kualitas keputusan akhir pada sistem instrumentasi cerdas---baik klasifikasi kategori mutu daging, identifikasi senyawa berbahaya, maupun regresi konsentrasi campuran gas---sangat bergantung pada pemilihan rantai pemrosesan sinyal yang selaras dengan fisika sensor serta protokol validasi statistik yang jujur \cite{marco2012,wijaya2019}. Penggunaan penyaring searah kausal dapat menggeser posisi waktu puncak transien secara sistematis, pemilihan jendela spektral yang sembarangan memicu kebocoran energi harmonik, sementara pemecahan data latih-uji secara acak pada sampel seri waktu memicu kebocoran data (\textit{data leakage}) yang menghasilkan estimasi akurasi semu hampir $100\%$. Oleh karena itu, dalam tugas mata kuliah \MataKuliah{} ini dirancang dan dibangun sistem terpadu bernama \textbf{E-Nose Signal Lab}, yakni paket pustaka hibrida Python--Rust (\texttt{PyO3} \textit{zero-copy}) berikut antarmuka desktop berbasis QML untuk mengeksekusi seluruh eksperimen DSP dan studi kasus terapan pada delapan dataset sensor gas publik.
+
+\section{Perumusan Masalah dan Tujuan}
+Berdasarkan latar belakang tantangan fisis sinyal \textit{E-Nose} serta kebutuhan verifikasi numerik secara ilmiah, permasalahan utama yang diselesaikan pada laporan ini dirumuskan menjadi empat pertanyaan rekayasa:
+\begin{enumerate}
+    \item Bagaimana merancang prapemrosesan sinyal \textit{E-Nose} multikanal guna menyingkirkan titik jenuh ekstrem ($<-1000$), lonjakan impulsif acak, \textit{baseline drift} berfrekuensi rendah, serta anomali \textit{sample-and-hold} tanpa merusak bentuk puncak dan ketepatan waktu transien kimia?
+    \item Bagaimana mengimplementasikan algoritma DSP inti secara mandiri dari prinsip pertama (\textit{first principles})---mencakup konvolusi tepi simetris, filter polinomial dan turunan Savitzky--Golay, korelasi silang ternormalisasi, dekonvolusi invers orde-1, DFT/FFT/Goertzel, Welch PSD, STFT, serta filter FIR \textit{windowed-sinc} dan IIR Butterworth kausal vs fasa-nol---serta memvalidasi akurasinya terhadap rujukan SciPy?
+    \item Bagaimana mengevaluasi representasi fitur domain waktu terhadap 16 bin magnitudo DFT menggunakan pembagian validasi silang bebas kebocoran data (LOCO, \textit{Replicate-Block}, dan \textit{GroupKFold}), mengukur keruntuhan akurasi akibat \textit{drift} antar-\textit{batch} lewat \textit{Silhouette Score}, serta mengamati distribusi kesalahan antarkelas pada \textit{Matriks klasifikasi}?
+    \item Bagaimana mengakselerasi operasi komputasi kritis ke dalam bahasa Rust melalui antarmuka memori \textit{zero-copy} \texttt{PyO3} dan menyatukan seluruh alur eksperimen dalam aplikasi desktop QML yang siap dijalankan ulang dan diaudit secara terbuka melalui repositori GitHub?
+\end{enumerate}
+
+Sejalan dengan perumusan masalah tersebut, tujuan tugas ini adalah menghasilkan satu arsitektur perangkat lunak analisis \textit{E-Nose} yang teruji penuh, membuktikan dampak fisis setiap metode DSP secara kuantitatif di delapan dataset berbeda, serta mendokumentasikan seluruh hasil pemrosesan, analisis gambar, pengujian otomatis, dan perbandingan kinerja Python versus Rust dalam laporan teknis ini.
+
+\section{Karakteristik Delapan Dataset Electronic Nose}
+Seluruh rangkaian algoritma yang dikembangkan diuji pada delapan dataset publik \textit{E-Nose} dengan keragaman jumlah rekaman, dimensi kanal, panjang deret waktu ($N$), laju pencuplikan ($f_s$), dan tantangan fisik yang saling melengkapi, sebagaimana dirangkum dalam Tabel~\ref{tab:delapan_dataset}. Rentang laju pencuplikan mencakup lima orde besaran, dimulai dari pencatatan berselang jam/hari pada \textit{Fruit/Vegetable Quality} ($f_s \approx 1{,}17\times 10^{-5}$\,Hz) hingga pembacaan tegangan pemanas cepat $5{,}0$\,Hz pada \textit{Staircase OB}.
+
+\begin{table}[H]
+\centering
+\caption{Ringkasan delapan dataset \textit{E-Nose} publik yang diolah pada proyek ini.}
+\label{tab:delapan_dataset}
+\small
+\begin{tabularx}{\textwidth}{lrrrrX}
+\toprule
+\textbf{Dataset} & \textbf{Rekaman} & \textbf{Kanal} & \textbf{Median $N$} & \textbf{$f_s$ (Hz)} & \textbf{Fokus Analisis \& Tugas} \\
+\midrule
+Beef Cuts Spoilage       & 12  & 11 & 2.220 & 0,0167 & Klasifikasi 4 kelas mutu (LOCO 12 potongan) \\
+Pork Adulteration        & 420 & 8  & 60    & 0,5000 & Klasifikasi 7 kelas rasio daging (kuantisasi integer) \\
+NH$_3$/H$_2$ Mixture     & 35  & 10 & 1.501 & 1,0000 & Regresi ganda konsentrasi (ppm) dengan Ridge LOO \\
+Mixed Explosives         & 420 & 6  & 300   & 1,0000 & Klasifikasi biner cepat \& kompensasi orde-1 \\
+Polymer Vapour Array     & 1   & 56 & 3.800 & 0,0333 & Segmentasi siklus paparan (47 siklus), STFT, regresi \\
+Staircase OB             & 99  & 30 & 15    & 5,0000 & Modulasi termal tangga ($2{,}6$--$5{,}4$\,V), 11 kelas bau \\
+Calibration Chemicals    & 419 & 39 & 1.454 & 1,0000 & 14 senyawa kimia, 2 \textit{batch} (Des 2021 vs Apr 2022) \\
+Fruit/Vegetable Quality  & 276 & 6  & 59    & $1{,}17\times 10^{-5}$ & Fusi 3 sensor MOS tidak seragam + 6 kanal NIR AS7263 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Keragaman morfologi gelombang di antara kedelapan dataset tersebut diperlihatkan pada Gambar~\ref{fig:all_datasets} setelah seluruh enam kanal pertamanya dinormalisasi secara \textit{min--max} ke rentang $[0, 1]$ agar dinamika transien lintas skala resistansi maupun tegangan tetap dapat dibandingkan secara langsung.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig1_2_all_datasets.png}
+    \caption{Perbandingan profil sinyal ternormalisasi $[0,1]$ untuk enam kanal pertama pada delapan dataset publik.}
+    \label{fig:all_datasets}
+\end{figure}
+
+Berdasarkan Gambar~\ref{fig:all_datasets}, tampak kontras tajam karakteristik fisik sinyal antardataset. Pada baris atas, panel \textit{beef} (potongan tenderloin selama $2.220$ menit dengan 11 kanal MOS seri MQ) menampilkan profil peluruhan dan lompatan bertahap yang dikendalikan oleh pertumbuhan populasi bakteri pembusuk serta \textit{drift} termal lambat pada kisaran $500$--$1.300$ menit \cite{wijaya2019}. Panel \textit{pork} hanya berdurasi pendek ($60$ sampel pada $0{,}5$\,Hz) dan menunjukkan transisi tangga diskret akibat kuantisasi integer ADC \cite{sarno2020}, sedangkan panel \textit{nh3\_h2} dan \textit{explosives} memperlihatkan respons injeksi gas cepat: \textit{nh3\_h2} mencatat kenaikan tajam sekitar $t \approx 250$\,s menuju keadaan tunak campuran biner amonia--hidrogen, sementara \textit{explosives} memuncak cepat di $30$--$50$\,s lalu meluruh secara eksponensial \cite{fonollosa2015}. Pada baris bawah, panel \textit{polymer} memperlihatkan satu rekaman kontinu sepanjang $31{,}7$ jam ($\approx 114.000$\,s) berisi puluhan pulsa paparan uap berulang pada larik karbon--polimer \cite{lonergan1996}; panel \textit{ob} menampilkan kurva berbentuk kubah sepanjang 15 langkah modulasi tegangan pemanas $2{,}6$--$5{,}4$\,V; panel \textit{calibration} menampakkan anomali jeda pemegangan sampel (\textit{sample-and-hold}) serta penurunan mendadak \cite{vergara2012}; dan panel \textit{fruit} menonjolkan jeda waktu antar-sesi yang sangat panjang hingga orde $10^7$\,s karena pengukuran pematangan buah dilakukan berkala antarsesi sepanjang berhari-hari \cite{huang2017}.
+
+% ==============================================================================
+% BAB II PENDEKATAN PEMECAHAN MASALAH
+% ==============================================================================
+\chapter{PENDEKATAN PEMECAHAN MASALAH}
+
+\section{Pembersihan Data, Deteksi Anomali, dan Koreksi Baseline}
+Sinyal sensor kimia di lapangan jarang memenuhi asumsi stasioner bebas derau sehingga memerlukan tahap pengkondisian awal sebelum diekstraksi fiturnya. Pada dataset \textit{Calibration Chemicals} (419 rekaman, 39 kanal), ditemukan sejumlah pembacaan jenuh ekstrem bernilai negatif sangat besar ($x < -1000$) yang menandakan galat transmisi atau saturasi perangkat keras. Melalui protokol kendali kualitas data, rekaman dengan proporsi titik jenuh melebihi $1\%$ dari panjang total sinyal disingkirkan secara otomatis (teridentifikasi tepat 6 rekaman rusak sehingga tersisa 413 rekaman valid), sedangkan titik saturasi terisolasi di bawah $1\%$ dipulihkan melalui interpolasi linear antar-sampel valid terdekat agar kontinuitas fase terjaga.
+
+Untuk mengatasi lonjakan impulsif sesaat (\textit{outlier spikes}) tanpa melunturkan tepi transien gas, digunakan \textbf{Filter Hampel} berbasis statistik non-parametrik tahan outlier \cite{pearson2002}. Berbeda dari deteksi standar deviasi klasik $\mu \pm n_\sigma\sigma$ yang rentan mengalami efek pembayangan (\textit{masking effect}) karena nilai ekstrem langsung menggelembungkan $\mu$ dan $\sigma$, filter Hampel memanfaatkan median lokal $m_k[n]$ pada jendela geser selebar $k = 2K + 1$ serta estimator skala kuat \textit{Median Absolute Deviation} (MAD):
+\begin{equation}
+    \hat{\sigma}_{\mathrm{MAD}}[n] = 1{,}4826 \cdot \mathrm{median}_{|j|\le K}\bigl|x[n+j] - m_k[n]\bigr|,
+\end{equation}
+di mana konstanta $1{,}4826$ menjadikan $\hat{\sigma}_{\mathrm{MAD}}$ konsisten terhadap simpangan baku distribusi Normal. Sampel $x[n]$ diklasifikasikan sebagai anomali dan digantikan oleh $m_k[n]$ hanya apabila $|x[n] - m_k[n]| > n_\sigma \hat{\sigma}_{\mathrm{MAD}}[n]$ dengan nilai baku $k=9$ dan ambang $n_\sigma=3{,}0$. Setelah pembersihan outlier, koreksi garis dasar (\textit{baseline}) terhadap rata-rata $N_b$ sampel awal ($\bar{b}$) diimplementasikan dalam tiga varian matematis sesuai model transduksi sensor: formulasi \textit{difference} ($x - \bar{b}$) untuk penggeseran ofset aditif, \textit{relative} ($x/\bar{b}$) untuk penskalaan resistansi $R_s/R_0$ sensor MOS, dan \textit{fractional} ($(x-\bar{b})/\bar{b}$) yang mengukur perubahan konduktansi relatif $\Delta G / G_0$ \cite{gardner1994,marco2012}. Opsi \textit{resampling} linear ke grid seragam juga disediakan khusus bagi rekaman berbasis stempel waktu tak beraturan.
+
+\section{Konvolusi Diskret, Korelasi Silang, dan Kompensasi Orde-1}
+Pemrosesan domain waktu pada prinsip pertama dibangun melalui operasi konvolusi diskret antara vektor masukan $x[n]$ sepanjang $N$ sampel dan respons impuls kernel $h[k]$ sepanjang $M$ sampel:
+\begin{equation}
+    y[n] = (x * h)[n] = \sum_{k=0}^{M-1} h[k]\,x[n-k],
+\end{equation}
+dengan perlakuan kondisi batas simetri titik ganjil ($x[-k] = 2x[0] - x[k]$ dan ekstensi cermin serupa di akhir rekaman). Pilihan refleksi ganjil tersebut lebih unggul dibanding \textit{zero-padding} karena sinyal \textit{E-Nose} memiliki nilai awal baseline bukan nol ($R_0 \neq 0$ atau $V_0 \neq 0$), sehingga pemaksaan nilai nol di tepi akan menciptakan lonjakan step palsu yang memicu osilasi filter di sampel-sampel awal \cite{marco2012}.
+
+Tiga kelas kernel FIR utama diformulasikan secara eksplisit: (1) \textit{Moving Average} $h_{\mathrm{MA}}[k]=1/M$ sebagai penekan derau putih optimal di domain waktu; (2) kernel \textit{Gaussian} $h_{\mathrm{G}}[k] \propto \exp(-\frac{1}{2}(k/\sigma)^2)$ pada rentang $k \in [-r, r]$ dengan $r = \max(1, \lceil 3\sigma \rceil)$ untuk menjamin peluruhan respons frekuensi bebas lobus samping tinggi; dan (3) kernel \textbf{Savitzky--Golay} melalui pencocokan kuadrat terkecil polinomial derajat $p$ di atas jendela simetris $W$ \cite{savgol1964}. Menggunakan matriks Vandermonde $\mathbf{A} \in \mathbb{R}^{W \times (p+1)}$ berentri $A_{i,j} = k_i^j$ dan vektor seleksi satuan $\mathbf{e}_d$ untuk orde turunan ke-$d$, koefisien filter dihitung langsung via sistem normal:
+\begin{equation}
+    \boldsymbol{\alpha} = (\mathbf{A}^T\mathbf{A})^{-1}\mathbf{e}_d, \qquad \mathbf{h}_{\mathrm{SG}} = \frac{d!}{\Delta^d}\bigl(\mathbf{A}\boldsymbol{\alpha}\bigr)_{\text{terbalik}}.
+\end{equation}
+Untuk $d=0$ diperoleh perataan polinomial yang mempertahankan momen tinggi puncak reaksi kimia, sedangkan $d=1$ menghasilkan operator turunan orde-1 yang tahan terhadap penguatan derau frekuensi tinggi sehingga sangat efektif sebagai detektor \textit{onset} kedatangan uap gas \cite{savgol1964,wijaya2019}.
+
+Apabila siklus paparan gas muncul berulang dalam satu rekaman panjang dengan variasi penguatan amplitudo maupun penggeseran baseline, identifikasi kemiripan morfologi dilakukan dengan korelasi silang ternormalisasi lokal terhadap sinyal acuan (\textit{template}) $t[m]$ sepanjang $L$:
+\begin{equation}
+    r_{xy}[n] = \frac{\sum_{m=0}^{L-1}\bigl(x[n+m] - \bar{x}_n\bigr)\bigl(t[m] - \bar{t}\bigr)}{\sqrt{\sum_{m=0}^{L-1}\bigl(x[n+m] - \bar{x}_n\bigr)^2}\sqrt{\sum_{m=0}^{L-1}\bigl(t[m] - \bar{t}\bigr)^2 + \varepsilon}},
+\end{equation}
+sehingga setiap lokasi jendela menghasilkan koefisien Pearson lokal pada rentang $[-1, 1]$ \cite{marco2012}. Di sisi lain, untuk merespons kebutuhan keputusan cepat pada sensor MOS yang lambat mencapai kesetimbangan, respons fisik sensor dimodelkan sebagai sistem LTI orde-1 dengan konstanta waktu $\tau$, di mana sinyal masukan konsentrasi sesaat $\hat{c}(t)$ dipulihkan melalui filter invers yang turunan waktunya diperhalus memakai Savitzky--Golay \cite{fonollosa2015}:
+\begin{equation}
+    \tau\,\frac{dy(t)}{dt} + y(t) = c(t) \quad\Longrightarrow\quad \hat{c}(t) = y(t) + \tau\,\frac{dy(t)}{dt}.
+\end{equation}
+
+\section{Analisis Spektral: DFT, FFT, Goertzel, Welch PSD, dan STFT}
+Transformasi sinyal dari domain waktu diskret ke domain frekuensi dihitung melalui Transformasi Fourier Diskret (DFT) $N$-titik:
+\begin{equation}
+    X[k] = \sum_{n=0}^{N-1} x[n]\,e^{-j2\pi kn/N}, \qquad k = 0,1,\dots,N-1.
+\end{equation}
+Guna memahami kompleksitas komputasi dan efisiensi algoritmik, implementasi dibuat dalam dua lapis: formulasi matriks langsung $\mathcal{O}(N^2)$ serta algoritma rekursif/iteratif \textit{Cooley--Tukey radix-2 FFT} ber kompleksitas $\mathcal{O}(N\log_2 N)$ ketika panjang sinyal memenuhi $N = 2^p$. Untuk aplikasi pemantauan spesifik terhadap satu frekuensi modulasi tunggal pada indeks bin ke-$k$, algoritma IIR orde-2 \textbf{Goertzel} menghindari komputasi spektrum penuh dengan merambatkan state skalar $s[n]$:
+\begin{equation}
+    s[n] = x[n] + 2\cos\!\left(\frac{2\pi k}{N}\right)s[n-1] - s[n-2], \qquad X[k] = s[N-1] - e^{-j2\pi k/N}s[N-2].
+\end{equation}
+
+Karena seluruh sinyal pencuplikan bersifat berhingga panjangnya, pemotongan mendadak di awal dan akhir rekaman ekuivalen dengan perkalian jendela persegi (\textit{Rectangular}) yang menimbulkan konvolusi spektral dengan kernel Dirichlet berlobus samping $-13{,}2$\,dB \cite{harris1978}. Guna mereduksi kebocoran spektral (\textit{spectral leakage}) saat komponen harmonik lemah berada berdekatan dengan komponen DC atau tren lambat yang kuat, sistem menyediakan empat fungsi penimbang: \textit{Rectangular}, \textit{Hann}, \textit{Hamming}, dan \textit{Blackman} yang mempertukarkan pelebaran lobus utama demi atenuasi lantai lobus samping hingga puluhan desibel \cite{harris1978}. Selanjutnya, estimasi rapat spektral daya (\textit{Power Spectral Density}, PSD) bervariansi rendah diterapkan memakai metode \textbf{Welch} \cite{welch1967}, yakni membagi sinyal menjadi $L$ segmen bertumpang-tindih sebesar $50\%$, menghilangkan rerata lokal segmen ($\tilde{x}_l[n]$), menimbang dengan jendela $w[n]$, dan merata-ratakan periodogram termodifikasinya:
+\begin{equation}
+    \hat{P}_{\mathrm{Welch}}(f) = \frac{1}{L}\sum_{l=0}^{L-1} \frac{1}{f_s \sum_{n=0}^{M-1} w^2[n]} \left|\sum_{n=0}^{M-1} \tilde{x}_l[n]\,w[n]\,e^{-j2\pi fn/f_s}\right|^2.
+\end{equation}
+Untuk sinyal non-stasioner yang kandungan frekuensinya berubah terhadap waktu (seperti rangkaian siklus paparan multi-blok), dihitung \textit{Short-Time Fourier Transform} (STFT) memakai jendela geser bertumpang tindih tinggi guna memetakan rapat energi waktu--frekuensi secara dua dimensi.
+
+\section{Perancangan Filter Digital dan Analisis Pergeseran Fase}
+Pemisahan komponen sinyal lambat, derau frekuensi tinggi, dan pita transien dilakukan dengan dua kelas filter digital berprinsip berbeda. Untuk arsitektur FIR simetris tanpa umpan balik, desain memakai metode \textit{windowed-sinc} terhadap respons ideal sinc $h_{\mathrm{id}}[k] = 2 f_c \operatorname{sinc}(2 f_c k)$ yang dipotong dan diberi jendela Hamming. Varian \textit{highpass} dibentuk lewat inversi spektral $h_{\mathrm{HP}}[k] = \delta[k - M_c] - h_{\mathrm{LP}}[k]$, varian \textit{bandpass} lewat penyelisihan dua respons \textit{lowpass}, dan \textit{bandstop} lewat penjumlahan \textit{lowpass} serta \textit{highpass} yang dinormalisasi gain satuannya pada DC maupun Nyquist. Filter FIR simetris bergenap-taps menjamin respons fase linear sempurna dengan keterlambatan kelompok (\textit{group delay}) konstan sebesar $(M-1)/2$ sampel.
+
+Di pihak lain, apabila dibutuhkan transisi pita batas tajam dengan orde komputasi rendah, dirancang filter IIR \textbf{Butterworth} orde-$M$. Kutub prototipe analog pada setengah lingkaran kiri bidang-$s$ dipetakan melalui transformasi bilinear dengan \textit{pre-warping} frekuensi potong $\Omega_c = 2 f_s \tan(\pi f_c / f_s)$ menjadi polinomial koefisien pembilang $\{b_i\}$ dan penyebut $\{a_i\}$. Evaluasi rekursif searah kausal dieksekusi dalam struktur kanonik \textit{Direct Form II Transposed} (\texttt{lfilter}):
+\begin{equation}
+    y[n] = b_0 x[n] + d_1[n-1], \qquad d_i[n] = b_i x[n] - a_i y[n] + d_{i+1}[n-1].
+\end{equation}
+Namun karena filter IIR kausal bersifat tidak simetris dalam waktu, karakteristik \textit{group delay}-nya tidak datar terutama di sekitar frekuensi potong $f_c$, sehingga menggeser puncak sinyal terukur ke waktu yang lebih lambat. Untuk pengolahan luring (\textit{offline}) yang mensyaratkan ketepatan waktu puncak dan onset transien, sistem menerapkan penyaringan dua arah maju--mundur (\texttt{filtfilt}) disertai ekstensi tepi simetri ganjil dan penentuan kondisi keadaan tunak awal $z_i$ sesuai metode Gustafsson \cite{gustafsson1996}, sehingga menghasilkan respons magnitudo kuadrat $|H(\omega)|^2$ dengan pergeseran fase tepat nol di seluruh frekuensi.
+
+\section{Pembelajaran Mesin, Pergeseran Lintas-Batch, dan Matriks Konfusi}
+Tahap akhir dari rangkaian DSP adalah ekstraksi vektor fitur multikanal berdimensi seragam agar dapat dibandingkan oleh pengklasifikasi maupun regresi multivariat \cite{marco2012}. Setiap rekaman direpresentasikan oleh dua himpunan fitur standar pada Halaman 5: (1) \textbf{5 Fitur Domain Waktu} per kanal---mencakup nilai puncak (\textit{peak}), luas di bawah kurva (\textit{area}), kemiringan maksimum (\textit{max slope}), nilai tunak akhir (\textit{steady-state}), dan energi sinyal (\textit{energy})---serta (2) \textbf{16 Bin Deskriptor DFT} per kanal yang diambil dari magnitudo $|X[k]|$ untuk $k=0,1,\dots,15$. Matriks fitur kemudian mengalami standardisasi $z$-score yang parameter rata-rata ($\mu_{\text{train}}$) dan simpangan bakunya ($\sigma_{\text{train}}$) dihitung secara ketat hanya pada lipatan latih untuk mencegah kebocoran informasi distribusi uji.
+
+Untuk visualisasi dan keputusan kuantitatif, diimplementasikan empat algoritma dasar secara mandiri dalam Python dan Rust: reduksi dimensi 2D berbasis dekomposisi nilai eigen matriks kovariansi (\textbf{PCA}), pengklasifikasi non-parametrik jarak Euclidean \textbf{$k$-Nearest Neighbors} ($k=5$), proyeksi diskriminan kelas linear teraturisasi (\textbf{LDA}), serta regresi linier berpenalti $\ell_2$ (\textbf{Ridge Regression} dengan $\alpha = 1{,}0$) guna mengatasi multikolinearitas antarkanal sensor MOS pada prediksi konsentrasi campuran gas \cite{marco2012,fonollosa2015}.
+
+Pengukuran kuantitatif stabilitas senyawa terhadap pergeseran distribusi jangka panjang antar-\textit{batch} (\textit{sensor drift}) dilakukan memakai \textbf{Silhouette Score} biner antarkelompok \textit{batch} Des-2021 vs Apr-2022 per bahan kimia \cite{rousseeuw1987,vergara2012}:
+\begin{equation}
+    s(i) = \frac{b(i) - a(i)}{\max\{a(i),\, b(i)\}},
+\end{equation}
+di mana $a(i)$ menyatakan jarak rata-rata sampel $i$ terhadap anggota \textit{batch} asalnya dan $b(i)$ adalah jarak rata-rata terhadap \textit{batch} pembanding; nilai $s$ tinggi menandakan kedua \textit{batch} terpisah jauh sehingga senyawa mengalami \textit{drift} berat. Akhirnya, ketepatan seluruh model diukur lewat pembagian validasi silang sadar kelompok fisik (\textit{Leave-One-Cut-Out}, \textit{Replicate-Block CV}, dan \textit{GroupKFold}), lalu seluruh prediksi \textit{out-of-fold} dijumlahkan ke dalam \textit{Matriks klasifikasi} kumulatif untuk memetakan tingkat misklasifikasi antarkelas secara transparan \cite{wijaya2019,sarno2020}.
+
+% ==============================================================================
+% BAB III KONSEP RANCANGAN, IMPLEMENTASI, DAN PENGUJIAN
+% ==============================================================================
+\chapter{KONSEP RANCANGAN, IMPLEMENTASI, DAN PENGUJIAN}
+
+\section{Arsitektur Hibrida Python--Rust (PyO3 Zero-Copy) dan Antarmuka QML}
+Perangkat lunak desktop \textbf{E-Nose Signal Lab} dirancang memakai pola arsitektur berlapis tiga agar keunggulan produktivitas ekosistem analisis ilmiah Python berpadu dengan kecepatan eksekusi bahasa terkompilasi Rust serta responsivitas tampilan QML/Qt 6:
+\begin{itemize}
+    \item \textbf{Pustaka DSP \& Proyek Python (\texttt{enose\_sps}):} Berfungsi sebagai rujukan algoritmik transparan sekaligus pengorkestra pipeline data. Modul \texttt{dsp.py} memuat seluruh primitif konvolusi, spektral, filterisasi, dan deteksi anomali murni NumPy; \texttt{loaders.py} menyatukan pembacaan delapan format berkas heterogen (CSV, TXT, TSV, XLSX/XLS, dan struktur sesi buah); \texttt{workbench.py} mengelola ekstraksi fitur dan metrik Halaman 1--5; serta \texttt{projects.py} merangkum protokol eksperimen terapan P1--P8 \cite{marco2012}.
+    \item \textbf{Akselerator Rust Native (\texttt{enose-dsp} + \texttt{PyO3}):} Mengimplementasikan ulang seluruh fungsi DSP, fungsi proyek P1--P8, serta lima rutin ML inti (\texttt{ml\_pca\_2d}, \texttt{ml\_knn\_predict}, \texttt{ml\_lda\_predict}, \texttt{ml\_ridge\_predict}, dan \texttt{ml\_binary\_silhouette}) dalam kode biner Rust terkompilasi. Antarmuka FFI memanfaatkan \texttt{PyReadonlyArray} dan \texttt{PyArray} sehingga larik memori NumPy dibaca secara \textit{zero-copy} tanpa alokasi ulang ganda. Melalui kontrol pilihan \textit{Komputasi} di bilah atas GUI, pengguna maupun peninjau dapat beralih seketika antara mesin \textit{Python (NumPy)} dan \textit{Rust (PyO3)}.
+    \item \textbf{Antarmuka QML Terpadu (PySide6 / referensi \texttt{cxx-qt}):} Tersusun atas enam halaman navigasi pada \texttt{Main.qml} disertai lima komponen visualisasi khusus (\texttt{Plot.qml}, \texttt{ScatterPlot.qml}, \texttt{BarPlot.qml}, \texttt{HeatmapPlot.qml}, dan \texttt{ConfusionMatrixPlot.qml}). Seluruh kanvas mendukung \textit{scroll zoom}, \textit{drag pan}, \textit{box zoom} klik kanan, \textit{tooltip} presisi nilai koordinat, serta dialog \textit{Perbesar grafik}. Selain itu dibangun pula \textit{Mode Pratinjau Cache} menggunakan bundel \texttt{sample\_data/} dan hasil ringkasan JSON agar dosen tetap dapat menguji seluruh fitur UI ketika mengkloning repositori GitHub tanpa memasang korpus CSV ratusan megabita secara terpisah.
+\end{itemize}
+
+Desain visual dan alur interaksi kelima halaman inti pengolahan sinyal pada aplikasi \textbf{E-Nose Signal Lab} diperlihatkan secara berurutan pada Gambar~\ref{fig:gui_p1} hingga Gambar~\ref{fig:gui_p5_pca}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/gui_page1_cleaning.png}
+    \caption{Rancangan Halaman 1 (\textit{Data \& Pembersihan}) pada rekaman daging sapi \texttt{1.Inside-Outside} (perbaikan 1.871 outlier dengan Hampel dan peningkatan SNR $27{,}21$\,dB).}
+    \label{fig:gui_p1}
+\end{figure}
+
+Seperti terlihat pada Gambar~\ref{fig:gui_p1}, Halaman 1 (\textit{Data \& Pembersihan}) mengintegrasikan bilah pemilih sumber data, dataset, rekaman, kanal, dan mesin komputasi di bagian atas serta panel kendali \textit{pipeline} pembersihan di sisi kiri. Pada kasus acuan rekaman daging sapi \texttt{1.Inside-Outside} kanal \texttt{MQ135}, panel ringkasan metrik melaporkan penambalan atau penekanan $1.871$ titik outlier menggunakan filter Hampel ($k=9$, $n_\sigma=3{,}0$), peningkatan rasio sinyal-terhadap-derau (SNR) sebesar $+27{,}21$\,dB, serta perbandingan langsung bentuk gelombang mentah (biru) terhadap kurva hasil pembersihan beserta koreksi \textit{baseline} (\textit{difference}) pada kanvas utama dan jejak detektor penyimpangan di panel bawah \cite{pearson2002,wijaya2019}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/gui_page2_konvolusi.png}
+    \caption{Rancangan Halaman 2 (\textit{Konvolusi}) lengkap dengan plot pemulusan, respons frekuensi kernel, turunan SG dengan \textit{tooltip} titik, dan \textit{xcorr}.}
+    \label{fig:gui_p2}
+\end{figure}
+
+Pada Gambar~\ref{fig:gui_p2}, Halaman 2 (\textit{Konvolusi}) membagi area kerja menjadi empat panel analitis terkoordinasi untuk mengamati konsekuensi konvolusi domain waktu dan domain frekuensi sekaligus. Grafik kiri atas menampilkan perbandingan kurva pemulusan lintas kernel (\textit{Moving Average}, \textit{Gaussian}, dan \textit{Savitzky--Golay}) \cite{savgol1964}, grafik kanan atas menampilkan spektrum magnitudo $|H(f)|$ tiap kernel dalam satuan dB, grafik kiri bawah memvisualisasikan turunan orde-1 Savitzky--Golay lengkap dengan fitur \textit{hover tooltip} untuk membaca posisi puncak dan laju perubahan secara persis, sedangkan grafik kanan bawah menampilkan kurva korelasi silang ternormalisasi (\textit{xcorr}) untuk pencarian pengulangan siklus paparan gas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/gui_page3_spektral.png}
+    \caption{Rancangan Halaman 3 (\textit{DFT / Spektral}) menampilkan FFT multikanal, Welch PSD, spektrogram STFT, dan 32 bin pertama DFT.}
+    \label{fig:gui_p3}
+\end{figure}
+
+Gambar~\ref{fig:gui_p3} memperlihatkan tata letak Halaman 3 (\textit{DFT / Spektral}) yang menyediakan spektrum magnitudo FFT terpusat di panel atas, estimasi Welch PSD dengan pengatur panjang segmen dan jenis jendela penimbang (\textit{Rectangular}, \textit{Hann}, \textit{Hamming}, \textit{Blackman}) \cite{welch1967,harris1978}, spektrogram waktu--frekuensi STFT berbentuk peta panas intensitas dB di panel bawah kiri, serta grafik batang 32 bin magnitudo DFT pertama di panel kanan bawah sebagai komponen pembangun fitur spektral pembelajaran mesin \cite{marco2012}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/gui_page4_filter.png}
+    \caption{Rancangan Halaman 4 (\textit{Filter Digital}) menampilkan perbandingan sinyal \texttt{lfilter} vs \texttt{filtfilt}, spektrum sebelum/sesudah, $|H(f)|$, dan \textit{group delay}.}
+    \label{fig:gui_p4}
+\end{figure}
+
+Pada Gambar~\ref{fig:gui_p4}, Halaman 4 (\textit{Filter Digital}) memvisualisasikan seluruh perancangan filter FIR \textit{windowed-sinc} maupun IIR Butterworth empat pita frekuensi (\textit{lowpass}, \textit{highpass}, \textit{bandpass}, \textit{bandstop}). Empat kanvas sinkron menampilkan overlay kurva keluaran searah (\texttt{lfilter}) terhadap keluaran fasa-nol dua arah (\texttt{filtfilt}) pada sinyal uji di kiri atas \cite{gustafsson1996}, perbandingan spektrum frekuensi sebelum dan sesudah penyaringan di kanan atas, kurva respons magnitudo teoretis $|H(f)|$ di kiri bawah, serta grafik keterlambatan kelompok (\textit{group delay}) dalam satuan jumlah sampel pada panel kanan bawah sehingga fenomena keterlambatan non-linear di dekat $f_c$ dapat diamati secara interaktif.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/gui_page5_pca_bar.png}
+    \caption{Rancangan Halaman 5 (\textit{Keputusan \& ML}, mode \textit{PCA \& Skor}) pada \textit{Mixed Explosives} menggunakan ekstraksi \textit{16 Bin Deskriptor DFT}.}
+    \label{fig:gui_p5_pca}
+\end{figure}
+
+Gambar~\ref{fig:gui_p5_pca} menyajikan Halaman 5 (\textit{Keputusan \& ML}) pada mode tampilan \textit{PCA \& Skor} yang diuji pada dataset \textit{Mixed Explosives} dengan ekstraksi \textit{16 Bin Deskriptor DFT}. Di sisi kiri terpasang kendali pemilih dataset, opsi pra-pemrosesan (*Savitzky--Golay*, *Hampel*, dll.), pemilih skema fitur (*5 Fitur Domain Waktu* vs *16 Bin Deskriptor DFT*), serta sakelar mode *PCA & Skor* versus *Matriks klasifikasi*. Panel utama memperlihatkan proyeksi sebar PCA dua dimensi antara dua kelompok kelas campuran uap serta grafik batang perbandingan akurasi 5-fold yang menunjukkan peningkatan signifikan LDA hingga mencapai $71{,}2\%$ ($299/420$) dibandingkan $k$-NN ($65{,}0\%$) dengan ringkasan statistik teks tepat di bawah panel kendali.
+
+\section{Pengujian Otomatis dan Benchmark Kinerja Python vs Rust}
+Keandalan implementasi matematis maupun kesetaraan numerik antara mesin Python dan ekstensi terkompilasi Rust diuji memakai dua rangkaian pengujian otomatis menyeluruh setelah seluruh pembaruan modul aplikasi selesai:
+\begin{enumerate}
+    \item \textbf{Rangkaian Pengujian Terpadu Python + PyO3 (\texttt{python -m pytest -v}):} Sebanyak \textbf{72 kasus uji dinyatakan lulus (\textit{72 passed}) dalam $85{,}28$\,detik} tanpa satu pun kegagalan maupun pengujian yang dilewati. Cakupan uji meliputi verifikasi presisi fungsi DSP terhadap pustaka rujukan SciPy/NumPy, paritas Python versus Rust pada seluruh operasi konvolusi, transformasi spektral, filter FIR/IIR, ekstraksi fitur, kesamaan proyeksi serta akurasi ML \textit{zero-copy}, konsistensi metrik delapan studi kasus P1--P8 di kedua mesin, hingga validasi dimensi dan total sel \textit{Matriks klasifikasi}.
+    \item \textbf{Unit Test Internal Rust (\texttt{cargo test -p enose-dsp}):} Sebanyak \textbf{14 unit test native Rust lulus (\textit{14 passed; 0 failed}) dalam waktu $0{,}04$\,detik}, memverifikasi integritas aljabar modul \texttt{conv}, \texttt{spectral}, \texttt{filters}, \texttt{features}, \texttt{pipeline}, \texttt{projects}, dan \texttt{ml} langsung pada level tipe data \textit{floating-point} Rust sebelum diikat ke Python.
+\end{enumerate}
+
+Pengukuran waktu komputasi pada sinyal uji sepanjang $N = 4.096$ sampel (dan DFT langsung $N=512$) yang terekam pada \texttt{results\_summary.json} dirangkum dalam Tabel~\ref{tab:bench_6_3}. Terlihat kontras karakter percepatan berdasarkan tipe operasinya. Pada konvolusi linier $M=101$ ($0{,}286$\,ms vs $0{,}287$\,ms; rasio $1{,}00\times$), pustaka NumPy di Python pada dasarnya memanggil rutin C tervektorisasi \texttt{np.correlate} sehingga sudah sebanding kecepatannya dengan loop Rust. Namun pada algoritma berulang berbasis kondisi atau rekursi sampel demi sampel yang tidak dapat divektorisasi sederhana di Python---khususnya filter IIR rekursif dan jendela geser penyortiran non-linier---eliminasi \textit{overhead} penerjemah Python oleh Rust PyO3 menghasilkan percepatan masif: \texttt{lfilter} melonjak \textbf{$22{,}88\times$}, \texttt{filtfilt} dua arah \textbf{$42{,}41\times$}, filter Median ($k=9$) \textbf{$75{,}17\times$}, dan puncaknya filter Hampel ($k=9$) mencapai \textbf{$135{,}38\times$} ($93{,}220$\,ms turun menjadi hanya $0{,}689$\,ms) dengan galat selisih numerik antarkeduanya tetap terjaga di bawah batas toleransi ketelitian mesin ($<10^{-5}$).
+
+\begin{table}[H]
+\centering
+\caption{Perbandingan waktu komputasi Python/NumPy versus Rust PyO3 ($N=4.096$ sampel, \texttt{table\_6\_3}).}
+\label{tab:bench_6_3}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Operasi DSP} & \textbf{Python (ms)} & \textbf{Rust PyO3 (ms)} & \textbf{Percepatan ($\times$)} \\
+\midrule
+Konvolusi ($M = 101$)     & 0,286  & 0,287 & $1{,}00\times$ \\
+FFT radix-2              & 8,728  & 0,875 & $9{,}98\times$ \\
+DFT langsung $\mathcal{O}(N^2)$ ($N=512$) & 11,154 & 3,820 & $2{,}92\times$ \\
+\texttt{lfilter} IIR orde-4 & 6,213  & 0,272 & $22{,}88\times$ \\
+\texttt{filtfilt} IIR orde-4 & 12,209 & 0,288 & $42{,}41\times$ \\
+Filter Median ($k = 9$)  & 42,741 & 0,569 & $75{,}17\times$ \\
+Filter Hampel ($k = 9$)  & 93,220 & 0,689 & \textbf{135,38$\times$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+% BAB IV PROSES, HASIL, PEMBAHASAN
+% ==============================================================================
+\chapter{PROSES, HASIL, PEMBAHASAN}
+
+\section{Hasil Pembersihan Data, Pemulusan Konvolusi, dan Kompensasi Orde-1}
+Pengujian algoritma konvolusi dan turunan domain waktu pada sinyal multiskala menunjukkan bagaimana karakteristik kernel menentukan keseimbangan antara penekanan derau frekuensi tinggi dan pelestarian fitur transien kimia \cite{marco2012,wijaya2019}. Pembandingan tiga jenis kernel pemulusan serta respons spektralnya pada dataset daging sapi diperlihatkan pada Gambar~\ref{fig:fig2_1}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig2_1_beef_smoothing.png}
+    \caption{Perbandingan pemulusan \textit{Moving Average}, \textit{Gaussian}, dan \textit{Savitzky--Golay} pada dataset \textit{Beef Cuts Spoilage}.}
+    \label{fig:fig2_1}
+\end{figure}
+
+Gambar~\ref{fig:fig2_1} menampilkan sinyal mentah \texttt{MQ135} potongan tenderloin selama $2.220$ menit di panel kiri bersama respons magnitudo spektral tiap kernel hingga frekuensi Nyquist $0{,}5$\,siklus/sampel di panel kanan. Teramati pada panel kiri bahwa \textit{Moving Average} $M=15$ meredam getaran derau acak sehingga menghasilkan nilai SNR terukur $19{,}67$\,dB sambil tetap mengikuti undakan penurunan resistansi sekitar $t = 500$ dan $t = 950$\,menit; sebaliknya jendela terlalu lebar ($M=61$, jingga) membulatkan sudut tajam transisi fase pembusukan di menit ke-$650$ hingga ke-$1.050$. Di panel kanan, kurva biru \texttt{MA M=15} menunjukkan respons fungsi sinc yang memiliki lobus samping tinggi sekitar $-13{,}2$\,dB dan peluruhan lambat, sedangkan \texttt{MA M=61} mempersempit lobus utama namun tetap meloloskan riak lobus samping hingga $-35$\,dB. Sebaliknya, kurva hijau \texttt{Gaussian sigma=10} turun mulus melampaui $-57$\,dB di atas frekuensi $0{,}06$\,siklus/sampel nyaris tanpa riak pantulan spektral, membuktikan mengapa bobot Gaussian ataupun \textit{Savitzky--Golay} jauh lebih bersih memfilter osilasi kuantisasi dibandingkan perataan kotak seragam \cite{savgol1964,wijaya2019}.
+
+Pada sinyal jangka panjang yang tersusun atas banyak paparan berulang seperti rekaman $31{,}7$ jam dari larik polimer konduktif \texttt{IDA1-S1}, pemisahan titik awal paparan dilakukan memakai turunan orde-1 \textit{Savitzky--Golay} $(W=9, p=2)$ sebagaimana tampak pada Gambar~\ref{fig:fig2_2}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig2_2_polymer_onset.png}
+    \caption{Deteksi \textit{onset} siklus paparan uap kimia pada dataset \textit{Polymer Vapour Array} berbasis turunan Savitzky--Golay.}
+    \label{fig:fig2_2}
+\end{figure}
+
+Berdasarkan Gambar~\ref{fig:fig2_2}, panel atas memperlihatkan resistansi baseline yang merangkak naik secara perlahan dari $91{,}5\,\mathrm{k}\Omega$ menjadi $93{,}8\,\mathrm{k}\Omega$ disela pulsa-pulsa adsorpsi tajam hingga puncak $104{,}5\,\mathrm{k}\Omega$ \cite{lonergan1996}. Panel bawah membandingkan operator \textit{central difference} klasik (abu-abu) yang meledakkan lonjakan turunan hingga melampaui $\pm 100\,\Omega/\mathrm{s}$ dan bergetar di area tenang $t = 4$--$9$\,jam, melawan kurva biru \textit{Savitzky--Golay deriv (9, 2)} yang halus serta mampu menekan fluktuasi latar belakang di bawah ambang garis putus-putus merah \texttt{4*MAD}. Dengan mekanisme tersebut, tepat \textbf{23 peristiwa \textit{onset}} lonjakan kimia berhasil ditandai oleh lingkaran jingga di kaki tiap pulsa paparan tanpa satupun deteksi palsu pada segmen udara bersih \cite{savgol1964}.
+
+Selain detektor tepi berbasis turunan, pencocokan bentuk siklus utuh terhadap satu \textit{template} paparan standar berdurasi 40 menit diuji memakai \textit{normalized cross-correlation} seperti terlihat pada Gambar~\ref{fig:fig2_3}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig2_3_polymer_xcorr.png}
+    \caption{Pencocokan pola siklus paparan pada larik polimer menggunakan korelasi silang ternormalisasi.}
+    \label{fig:fig2_3}
+\end{figure}
+
+Kurva $r_{xy}$ pada Gambar~\ref{fig:fig2_3} memperlihatkan deretan puncak berperiodik tepat pada kelompok blok paparan aktif ($0$--$4$\,jam, $15$--$17{,}5$\,jam, $18{,}5$--$24$\,jam, dan $29$--$31$\,jam) dengan nilai puncak tertinggi sekitar $+0{,}35$ di sekitar jam ke-$24$ dan $+0{,}30$ di jam ke-$30{,}5$, sehingga total teridentifikasi 36 puncak kandidat siklus. Pengamatan penting yang tampak jelas adalah kemunculan lembah korelasi negatif simetris hingga $-0{,}32$ sesaat sebelum puncak utama; hal tersebut terjadi secara alami karena pengurangan rerata jendela lokal $(\bar{x}_n)$ membandingkan lereng turun \textit{template} dengan lereng naik pulsa berikutnya \cite{marco2012}. Fakta bahwa nilai puncak $r_{xy}$ tetap moderat ($\le 0{,}35$) juga mengindikasikan adanya perbedaan lebar maupun konstanta kinetik tiap blok konsentrasi dibanding satu \textit{template} tunggal.
+
+Pada kasus respons cepat bahan peledak \textit{Mixed Explosives}, pendekatan filter invers orde-1 diterapkan pada kanal \texttt{MOX4} untuk mempercepat pembentukan sinyal konsentrasi sesaat sebagaimana terlihat pada Gambar~\ref{fig:fig2_4}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig2_4_explosives_inverse.png}
+    \caption{Model respons impuls $h[n]$ ($\tau=6$\,s) dan hasil kompensasi filter invers orde-1 pada kanal MOX4 \textit{Mixed Explosives}.}
+    \label{fig:fig2_4}
+\end{figure}
+
+Gambar~\ref{fig:fig2_4} memvisualisasikan peluruhan respons impuls eksponensial sistem orde-1 ($\tau = 6$\,s) di satu sisi serta hasil rekomposisi sinyal $\hat{c}(t) = y(t) + \tau\,dy(t)/dt$ pada rekaman uji \texttt{MOX4} di sisi lain \cite{fonollosa2015}. Karena turunan pertama dihitung memakai konvolusi polinomial \textit{Savitzky--Golay} lalu dihaluskan pascakompensasi, suku $\tau\,dy/dt$ secara efektif mengimbangi lambatnya adsorpsi permukaan timah dioksida pada detik-detik awal injeksi tanpa memperburuk penguatan derau frekuensi tinggi, sehingga puncak sinyal pulih jauh lebih cepat mendekati input langkah uap sesungguhnya \cite{savgol1964,fonollosa2015}.
+
+\section{Hasil Analisis Spektral dan Perbandingan Deskriptor Fourier}
+Analisis spektrum frekuensi membantu memahami cacat akuisisi perangkat keras sekaligus membangun fitur diskriminatif untuk sinyal periodik maupun pulsa cepat \cite{marco2012,harris1978}. Pengaruh panjang FFT serta jenis fungsi jendela pada dataset \textit{Pork Adulteration} ditunjukkan pada Gambar~\ref{fig:fig3_1}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig3_1_pork_fft_leakage.png}
+    \caption{Spektrum FFT dan efek \textit{windowing} dalam menekan kebocoran spektral pada dataset \textit{Pork Adulteration}.}
+    \label{fig:fig3_1}
+\end{figure}
+
+Pada panel kiri Gambar~\ref{fig:fig3_1} tampak rekaman \texttt{Pork S000} kanal \texttt{MQ2} sepanjang $N=60$ sampel yang hanya berosilasi antarbilangan bulat $193$--$197$ ADC \cite{sarno2020}. Panel tengah membandingkan titik-titik bin \texttt{NFFT=64} terhadap kurva rapat \texttt{NFFT=1024 (zero-padded)} dan memperjelas prinsip DSP bahwa penambahan nol di domain waktu tidak meningkatkan resolusi pemisahan dua puncak, melainkan hanya menginterpolasi selubung DTFT yang sebelumnya tersembunyi di antara bin frekuensi kasar \cite{harris1978}. Sementara itu, panel kanan (\textit{Window \& leakage}, dua nada uji dengan satu nada lemah di sekitar $f/f_s = 0{,}31$) membuktikan bahaya jendela persegi (\textit{rect}): lobus sampingnya bertahan pada lantai $-25$ hingga $-40$\,dB dan nyaris menenggelamkan puncak nada kedua, sedangkan jendela \textit{Hann} dan \textit{Blackman} menekan lantai kebocoran spektral hingga $-90$ sampai $-105$\,dB sehingga komponen lemah $-50$\,dB di $f/f_s = 0{,}31$ muncul terisolasi secara tajam \cite{harris1978}.
+
+Selanjutnya, analisis spektral Welch PSD berhasil mendiagnosis cacat pencuplikan tersembunyi pada \textit{Calibration Chemicals} sebagaimana disajikan pada Gambar~\ref{fig:fig3_2}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig3_2_calibration_welch_hold.png}
+    \caption{Analisis Welch PSD dan pendeteksian efek anomali \textit{sample-and-hold} pada dataset \textit{Calibration Chemicals}.}
+    \label{fig:fig3_2}
+\end{figure}
+
+Panel kiri Gambar~\ref{fig:fig3_2} menampilkan estimasi kerapatan daya Welch pada 300 detik pertama fase garis dasar untuk kanal \texttt{G01}, \texttt{G06}, dan \texttt{G21} \cite{welch1967,vergara2012}. Energi utama terkonsentrasi pada pita frekuensi sangat rendah $<0{,}05$\,Hz (mencapai $10^2$--$10^4\,\text{unit}^2/\text{Hz}$), tetapi pada pita tengah hingga Nyquist ($0{,}1$--$0{,}5$\,Hz) kurva daya memperlihatkan pola peluruhan berkelok bergelombang. Alasan fisis di balik spektrum tersebut langsung terungkap oleh jejak mentah 40 detik pertama kanal \texttt{G01} di panel kanan: nilai sensor tertahan konstan membentuk anak tangga mendatar berdurasi $2$--$4$ detik sebelum diperbarui lagi. Secara keseluruhan di 419 berkas tercatat fraksi pengulangan sampel berurutan sebesar \textbf{$14{,}77\%$}, menandakan adanya mekanisme \textit{sample-and-hold} atau pembaruan asinkron antarkanal yang secara matematis memfilter sinyal dengan tanggapan sinc penahan orde nol \cite{marco2012}.
+
+Untuk mengamati evolusi kandungan harmonik paparan berulang pada dataset larik polimer, dihitung spektrogram waktu--frekuensi STFT menggunakan jendela Hann $128$ sampel dengan tumpang-tindih $87{,}5\%$ pada Gambar~\ref{fig:fig3_3}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig3_3_polymer_stft.png}
+    \caption{Spektrogram waktu--frekuensi (STFT) pada dataset \textit{Polymer Vapour Array}.}
+    \label{fig:fig3_3}
+\end{figure}
+
+Berdasarkan Gambar~\ref{fig:fig3_3}, sumbu vertikal menyajikan frekuensi hingga $12$\,siklus/jam dengan garis putus-putus horizontal merah pada frekuensi dasar \textbf{$1{,}5$\,siklus/jam} yang bersesuaian tepat dengan periode satu siklus uji $40$\,menit. Pita biru tua di bawah $1{,}5$\,siklus/jam mencerminkan energi harmonik utama selama blok paparan aktif ($1$--$4$\,jam, $15$--$24{,}5$\,jam, dan $29$--$31$\,jam), sedangkan ketidakhadiran garis gelap di rentang jeda udara bersih ($5$--$14$\,jam) membuktikan ketiadaan siklus uap aktif. Selain itu, terlihat kolom pita vertikal berenergi kuat hingga frekuensi $12$\,siklus/jam tepat di sekitar $t \approx 17$\,jam, $24{,}5$\,jam, dan $30{,}5$\,jam yang berkorespondensi langsung dengan transisi lonjakan konsentrasi paling besar pada Gambar~\ref{fig:fig2_2} \cite{lonergan1996}.
+
+Efektivitas deskriptor spektral untuk klasifikasi sinyal cepat dievaluasi pada \textit{Mixed Explosives} melalui perbandingan akurasi $k$-NN ($k=5$, 5-fold CV) pada Gambar~\ref{fig:fig3_4}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig3_4_explosives_dft_features.png}
+    \caption{Perbandingan akurasi 5-fold $k$-NN ($k=5$) pada \textit{Mixed Explosives} memakai $K$ bin magnitudo DFT pertama versus 4 fitur domain waktu.}
+    \label{fig:fig3_4}
+\end{figure}
+
+Sebagaimana ditunjukkan pada Gambar~\ref{fig:fig3_4}, representasi fitur domain waktu standar hanya mencapai akurasi $57{,}62\%$ karena campuran uap peledak menghasilkan variasi waktu naik dan bentuk ekor pulsa yang sulit ditangkap oleh ringkasan skalar puncak dan luas sederhana \cite{fonollosa2015,marco2012}. Ketika fitur digantikan oleh $K$ bin magnitudo frekuensi rendah DFT pertama yang mengekode laju spektral peluruhan transien secara menyeluruh, akurasi 5-fold $k$-NN naik konsisten seiring bertambahnya $K$ dan mencapai titik optimum \textbf{$68{,}57\%$} pada $K=32$ (selisih peningkatan lebih dari $+10{,}9$ poin persentase terhadap fitur domain waktu).
+
+\section{Hasil Perancangan Filter Digital, Pergeseran Fase, dan Penekanan Drift}
+Pemilihan jenis filter antara arsitektur FIR dan IIR Butterworth menuntut kompromi ketat antara ketajaman pita transisi dan kelinieran fase \cite{gustafsson1996}. Perbandingan respons magnitudo serta keterlambatan kelompok (\textit{group delay}) pada frekuensi potong desain $f_c = 0{,}05$\,Hz ($f_s = 1$\,Hz) diperlihatkan pada Gambar~\ref{fig:fig4_1}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig4_1_filter_responses.png}
+    \caption{Kurva respons frekuensi magnitudo filter FIR dan IIR Butterworth untuk keempat tipe pita frekuensi.}
+    \label{fig:fig4_1}
+\end{figure}
+
+Panel kiri Gambar~\ref{fig:fig4_1} memperlihatkan perbandingan kurva $|H(f)|$ untuk filter \textit{lowpass} ($f_c = 0{,}05$\,Hz): kurva biru \texttt{Moving average (M=21)} beriak di stopband di atas $-30$\,dB, kurva hijau \texttt{Butterworth IIR order 2} meluruh halus namun berlereng landai ($-12$\,dB/oktaf), kurva merah \texttt{Butterworth IIR order 6} menukik tajam melewati $-80$\,dB di $0{,}21$\,Hz tanpa riak sedikit pun, sementara kurva jingga \texttt{FIR Hamming (41 taps)} memberi transisi rapat dan penekanan stopband konsisten di bawah $-50$ sampai $-70$\,dB. Pada panel kanan (\textit{Group delay}), \texttt{FIR Hamming} menjaga garis datar sempurna pada nilai eksak $20{,}0$ sampel sepanjang pita lolosnya ($\frac{M-1}{2}$), \texttt{Moving average (M=21)} konstan di $10{,}0$ sampel namun mengalami paku singularitas pembalikan fase mencapai $-245$ sampel pada titik nol pertamanya ($f = 1/21 \approx 0{,}0476$\,Hz), sedangkan \texttt{Butterworth order 6} memiliki keterlambatan kelompok tidak seragam yang melonjak menuju $20{,}5$ sampel di sekitar $f_c = 0{,}05$\,Hz.
+
+Konsekuensi fisis dari ketaklinieran keterlambatan kelompok IIR kausal dibuktikan langsung pada kanal \texttt{MOX4} dataset \textit{Mixed Explosives} seperti tampak pada Gambar~\ref{fig:fig4_2}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig4_2_phase_shift_explosives.png}
+    \caption{Efek pergeseran waktu puncak oleh filter IIR Butterworth kausal (\texttt{lfilter}) dibandingkan penyaringan fasa-nol (\textit{filtfilt}).}
+    \label{fig:fig4_2}
+\end{figure}
+
+Berdasarkan Gambar~\ref{fig:fig4_2}, ketika penyaringan searah kausal \texttt{lfilter} (Butterworth \textit{lowpass} orde-4, $f_c = 0{,}03$\,Hz) diterapkan, gelombang keluaran mengalami penundaan sistematis sehingga posisi puncak tergeser sebesar \textbf{$-11$\,detik} terlambat terhadap puncak sinyal mentah ($\text{raw peak} - \text{filtered peak} = -11$\,s). Sebaliknya, penyaringan dua arah maju--mundur \texttt{filtfilt} dengan kondisi batas awal Gustafsson menyapu bersih keterlambatan fase tersebut sehingga puncak keluaran tetap berimpit presisi dengan posisi waktu asli peristiwa adsorpsi uap \cite{gustafsson1996,wijaya2019}.
+
+Pada penanganan cacat ekstrem berupa \textit{dropout} tajam sekaligus lompatan batas pada \textit{Calibration Chemicals}, perbedaan karakter antara perata linier dan dua filter non-linier berbasis urutan (\textit{rank-order}) diamati secara kritis pada Gambar~\ref{fig:fig4_3}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig4_3_calibration_impulsive_dropout.png}
+    \caption{Pemulihan titik \textit{dropout} dan lonjakan impulsif pada \textit{Calibration Chemicals} memakai filter non-linear.}
+    \label{fig:fig4_3}
+\end{figure}
+
+Gambar~\ref{fig:fig4_3} menginspeksi rekaman \texttt{20220419-siqingfunan-100ppm-1} kanal \texttt{G31} ($t \approx 35$--$255$\,s) yang memiliki dua anomali berdekatan: gangguan kecil sekitar $t \approx 46$\,s serta langkah penurunan baseline tajam dari $\approx 950$ ke $\approx 540$ pada $t \approx 123$\,s yang disisipi lonjakan \textit{dropout} ekstrem hingga $\approx 70$. Panel kiri (\textit{Moving average M=9}) gagal menjaga ketajaman sudut langkah dan ikut menyeret kurva pasca-transisi ke bawah terpengaruh titik \textit{dropout} tersebut. Panel tengah (\textit{Median k=7}) menunjukkan keunggulan luar biasa dalam menjaga tepi langkah vertikal pada $t=123$\,s tetap tajam sembari membuang total titik anjlok $\approx 70$ (garis abu-abu mentah diabaikan). Temuan penting justru muncul pada panel kanan (\textit{Hampel k=9, 3 sigma}): meskipun lonjakan kecil di $t=46$\,s bersih dipulihkan, di tepi transisi curam $t=123$\,s jendela $k=9$ merentangi kedua level $950$ dan $540$ sekaligus sehingga menggelembungkan nilai MAD lokal dan membuat lonjakan $\approx 70$ lolos di bawah ambang $3\,\hat{\sigma}_{\mathrm{MAD}}$ \cite{pearson2002}. Temuan visual ini membuktikan pentingnya kaskade pengaman filter Median lebih dulu sebelum Hampel pada sinyal berundak curam.
+
+Sementara itu, efek pemisahan \textit{drift} frekuensi sangat rendah terhadap riak sinyal jangka menengah pada pembusukan daging sapi ditunjukkan pada Gambar~\ref{fig:fig4_4}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig4_4_beef_drift_highpass.png}
+    \caption{Penekanan \textit{baseline drift} frekuensi rendah pada rekaman pembusukan daging sapi dengan filter \textit{high-pass}.}
+    \label{fig:fig4_4}
+\end{figure}
+
+Pada panel atas Gambar~\ref{fig:fig4_4}, kurva biru mentah \texttt{MQ3} dibandingkan dengan komponen jingga frekuensi sangat rendah (kecenderungan pembusukan dan \textit{drift} jangka panjang yang naik ke $20{,}8$ lalu melandai hingga $11{,}3$). Panel bawah memperlihatkan keluaran hijau \textit{High-pass Butterworth} orde-2 ($f_c = 1/6$\,jam$^{-1}$) bermode fasa-nol yang berosilasi tepat di sekitar nol ($\pm 2\,\text{a.u.}$), menelanjangi riak osilasi lokal di rentang menit $650$--$950$ serta anomali tajam di menit ke-$200$ dan ke-$1.350$ \cite{wijaya2019}. Namun dalam aplikasi klasifikasi mutu pembusukan daging sapi (P1), komponen DC/lambat ini tetap menyimpan informasi level oksidasi total sehingga penggunaan \textit{high-pass} agresif justru lebih tepat diposisikan sebagai alat analisis fluktuasi sementara bukan penghapus nilai rata-rata mutlak kelas pembusukan \cite{marco2012}.
+
+\section{Evaluasi Pembelajaran Mesin Lintas Delapan Dataset dan Matriks Konfusi}
+Pengujian pembelajaran mesin komprehensif dieksekusi pada dua jalur evaluasi yang saling melengkapi: skrip ringkasan modul Bab 5 (\texttt{results\_summary.json}) yang ditunjukkan pada Tabel~\ref{tab:bab5_modul}, serta pengujian menyeluruh seluruh delapan dataset di Halaman 5 GUI untuk membandingkan \textbf{5 Fitur Domain Waktu} melawan \textbf{16 Bin Deskriptor DFT} (keduanya berpra-pemrosesan \textit{Savitzky--Golay}) pada Tabel~\ref{tab:bab5_all8}.
+
+\begin{table}[H]
+\centering
+\caption{Ringkasan metrik kunci Bab 5 dari eksekusi skrip modul (\texttt{results\_summary.json}).}
+\label{tab:bab5_modul}
+\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Dataset \& Skenario} & \textbf{Hasil Terukur} \\
+\midrule
+Pork (420 rek., 7 kelas) & Raw $k$-NN: $85{,}2\% \pm 5{,}5\%$; SG $k$-NN: $81{,}9\% \pm 4{,}7\%$; SG LDA: \textbf{89,0\% $\pm$ 3,1\%} \\
+Explosives (420 rek., 2 kelas) & SG Waktu $k$-NN: $57{,}6\% \pm 4{,}3\%$; SG Waktu LDA: $60{,}5\% \pm 2{,}3\%$; DFT-32 $k$-NN: \textbf{68,6\%} \\
+Beef (12 potongan, 4 kelas) & Random 5-fold $k$-NN (bocor): $99{,}8\% \pm 0{,}0\%$; \textbf{LOCO $k$-NN}: $64{,}5\% \pm 19{,}3\%$; \textbf{LOCO LDA}: \textbf{75,4\% $\pm$ 7,8\%} \\
+Calibration (Batch 1 $\to$ 2) & B1 Raw $k$-NN: $84{,}0\%$; B1 Hampel+SG LDA: \textbf{99,0\% $\pm$ 2,0\%}; Cross-batch LDA: \textbf{7,8\%} \\
+NH$_3$/H$_2$ (LOO Ridge) & $\mathrm{NH}_3$: $R^2 = 0{,}9659$, $\mathrm{RMSE} = 18{,}52$\,ppm; $\mathrm{H}_2$: $R^2 = \mathbf{0{,}9884}$, $\mathrm{RMSE} = 10{,}86$\,ppm \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Visualisasi struktur ruang laten dan regresi pada skenario evaluasi utama diperlihatkan secara berurutan pada Gambar~\ref{fig:fig5_1}, Gambar~\ref{fig:fig5_2}, dan Gambar~\ref{fig:fig5_3}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig5_1_pork_pca.png}
+    \caption{Proyeksi PCA 2D pada dataset \textit{Pork Adulteration} (fitur mentah vs setelah pemulusan Savitzky--Golay).}
+    \label{fig:fig5_1}
+\end{figure}
+
+Pada Gambar~\ref{fig:fig5_1}, proyeksi PCA dua komponen utama untuk 7 kelas rasio pemalsuan daging babi dalam daging sapi menunjukkan bagaimana sebaran fitur sinyal mentah mengalami dispersi lebih lebar di ruang fitur dibandingkan setelah melewati pemulusan polinomial \textit{Savitzky--Golay} \cite{savgol1964,sarno2020}. Meskipun pemulusan memperhalus beberapa perbedaan langkah kuantisasi kecil bagi penjarak lokal $k$-NN ($85{,}2\%$ ke $81{,}9\%$), pengurangan ragam derau antarkanal ternyata mengoptimalkan pemisahan kovariansi kelas pada pembatas hiperbidang linear LDA hingga mencapai akurasi $89{,}0\% \pm 3{,}1\%$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig5_2_nh3_h2_ridge.png}
+    \caption{Nilai prediksi versus aktual pada regresi Ridge ganda konsentrasi gas $\mathrm{NH}_3$ dan $\mathrm{H}_2$ (LOO CV).}
+    \label{fig:fig5_2}
+\end{figure}
+
+Gambar~\ref{fig:fig5_2} menampilkan grafik sebar paritas regresi Ridge ($\alpha=1{,}0$) dalam evaluasi \textit{Leave-One-Out} (LOO) terhadap 35 campuran gas $\mathrm{NH}_3$ dan $\mathrm{H}_2$ pada rentang $0$--$350$\,ppm \cite{marco2012,fonollosa2015}. Simbol kotak jingga untuk gas hidrogen (\texttt{H2}) menyebar sangat rapat di sepanjang garis identitas $y=x$ dengan capaian $R^2 = 0{,}988$ dan $\mathrm{RMSE} = 10{,}9$\,ppm, sedangkan lingkaran biru amonia (\texttt{NH3}) mencapai $R^2 = 0{,}966$ dan $\mathrm{RMSE} = 18{,}5$\,ppm. Terlihat pula kecenderungan estimasi sedikit lebih rendah di bawah garis diagonal pada titik konsentrasi tertinggi $300$--$350$\,ppm, yang merupakan perpaduan antara efek saturasi respons isoterm sensor MOS pada konsentrasi uap tinggi serta penyusutan koefisien akibat regularisasi $\ell_2$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig5_3_calibration_drift_silhouette.png}
+    \caption{Skor \textit{Silhouette} antar-\textit{batch} (Desember 2021 vs April 2022) untuk ke-14 senyawa kimia pada dataset \textit{Calibration}.}
+    \label{fig:fig5_3}
+\end{figure}
+
+Gambar~\ref{fig:fig5_3} mengungkap secara visual mekanisme kegagalan generalisasi lintas waktu pada dataset \textit{Calibration Chemicals} \cite{vergara2012,rousseeuw1987}. Pada panel kiri (proyeksi PCA dengan lingkaran menyatakan \textit{Batch Dec-2021} dan segitiga menyatakan \textit{Batch Apr-2022}), distribusi sampel untuk senyawa kimia yang sama mengalami translasi vektor yang sistematis antara kedua musim pengumpulan data. Panel kanan memberi pemeringkatan kuantitatif pergeseran antar-\textit{batch} memakai \textit{Silhouette Score} bagi seluruh 14 gas: \texttt{tetrachloroethylene} ($\approx 0{,}51$), \texttt{ethyl\_acetate} ($\approx 0{,}48$), \texttt{n-butylamine} ($\approx 0{,}46$), \texttt{formaldehyde}, dan \texttt{toluene} mengalami pergeseran paling parah, sedangkan molekul berpolaritas/reaksi stabil seperti \texttt{ethanol} ($\approx 0{,}10$), \texttt{tetrahydrofuran} ($\approx 0{,}12$), dan \texttt{ammonia} ($\approx 0{,}22$) memiliki pergeseran ruang fitur paling kecil \cite{rousseeuw1987}.
+
+Perbandingan penuh performa fitur domain waktu melawan 16 bin magnitudo DFT pada seluruh delapan dataset disajikan dalam Tabel~\ref{tab:bab5_all8}, dilengkapi pemeriksaan matriks kesalahan antarkelas melalui fitur \textit{Matriks klasifikasi} GUI pada Gambar~\ref{fig:gui_p5_cm_beef} dan Gambar~\ref{fig:gui_p5_cm_cal}.
+
+\begin{table}[H]
+\centering
+\caption{Perbandingan lengkap hasil Halaman 5 pada seluruh delapan dataset (pra-pemrosesan \textit{Savitzky--Golay}) antara fitur domain waktu dan 16 bin DFT.}
+\label{tab:bab5_all8}
+\scriptsize
+\begin{tabularx}{\textwidth}{l l r X X}
+\toprule
+\textbf{Dataset} & \textbf{Skema CV} & \textbf{$N$ / Kls} & \textbf{Fitur Domain Waktu} & \textbf{16 Bin Deskriptor DFT} \\
+\midrule
+Beef        & LOCO 12 cuts & 26640 / 4  & LDA \textbf{75,5\%} ($20103/26640$), $k$-NN $64{,}4\%$ & LDA $71{,}8\%$ ($1914/2664$), $k$-NN \textbf{68,0\%} \\
+Pork        & 5-fold Strat.& 420 / 7    & LDA \textbf{88,8\%} ($373/420$), $k$-NN $80{,}5\%$    & LDA $43{,}1\%$ ($181/420$), $k$-NN $58{,}8\%$ \\
+NH$_3$/H$_2$& LOO Ridge    & 35 / Reg.  & NH$_3$ $R^2=0{,}9877$ ($11{,}14$), H$_2$ \textbf{0,9973} ($5{,}19$) & NH$_3$ \textbf{0,9910} ($9{,}49$), H$_2$ $0{,}9932$ ($8{,}32$) \\
+Explosives  & 5-fold Strat.& 420 / 2    & LDA $59{,}3\%$ ($249/420$), $k$-NN $56{,}9\%$            & LDA \textbf{71,2\%} ($299/420$), $k$-NN $65{,}0\%$ \\
+Polymer     & 4-fold Strat.& 47 / 4     & LDA \textbf{82,6\%} ($39/47$), $k$-NN $74{,}4\%$      & LDA $59{,}5\%$ ($28/47$), $k$-NN $57{,}2\%$ \\
+Staircase OB& 5-fold Strat.& 99 / 11    & LDA \textbf{100,0\%} ($99/99$), $k$-NN $93{,}8\%$     & LDA $99{,}0\%$ ($98/99$), $k$-NN \textbf{94,9\%} \\
+Calibration & B1 5-f / Cross & 413 / 14 & B1 LDA \textbf{98,5\%} ($204/207$), Cross $8{,}3\%$ & B1 LDA $95{,}7\%$ ($198/207$), Cross \textbf{20,9\%} \\
+Fruit       & 5-fold Group & 1033 / 3   & LDA $77{,}3\%$, $k$-NN \textbf{80,4\%} ($831/1033$)   & LDA $70{,}9\%$, $k$-NN $78{,}4\%$ ($810/1033$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Berdasarkan Tabel~\ref{tab:bab5_all8}, terdapat prinsip pemilihan fitur yang sangat jelas tergantung fisika sinyal masing-masing dataset. Fitur domain waktu mengungguli 16-bin DFT pada sinyal yang informasi utamanya terletak pada amplitudo tunak dan magnitudo langkah seperti \textit{Pork} ($88{,}8\%$ vs $43{,}1\%$), \textit{Polymer} ($82{,}6\%$ vs $59{,}5\%$), \textit{Staircase OB} ($100{,}0\%$ sempurna $99/99$), dan \textit{Fruit} ($80{,}4\%$ vs $78{,}4\%$). Sebaliknya, 16-bin DFT unggul drastis ketika diskriminasi tersimpan dalam dinamika laju perubahan cepat antarpulsa pada \textit{Mixed Explosives} ($71{,}2\%$ vs $59{,}3\%$ LDA), menekan galat regresi $\mathrm{NH}_3$ hingga $9{,}49$\,ppm ($R^2=0{,}9910$), dan bahkan menaikkan ketahanan \textit{Cross-batch Calibration} dari $8{,}3\%$ ke $20{,}9\%$ karena komponen DC rentan bergeser tertekan ke bin pertama $k=0$ \cite{marco2012,vergara2012}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/gui_page5_cm_beef.png}
+    \caption{Tampilan \textbf{Matriks klasifikasi} seluruh 12 fold LOCO CV pada \textit{Potongan daging sapi} (LDA $75{,}5\%$, $20.103/26.640$ benar).}
+    \label{fig:gui_p5_cm_beef}
+\end{figure}
+
+Gambar~\ref{fig:gui_p5_cm_beef} menunjukkan integrasi fitur \textit{Matriks klasifikasi} kumulatif pada 12 lipatan \textit{Leave-One-Cut-Out} dataset daging sapi. Ketika validasi acak 5-fold sebelumnya menghasilkan akurasi semu $99{,}5\%\text{--}99{,}8\%$ akibat sampel bertetangga di menit yang berdekatan masuk sekaligus di set latih dan uji, skema jujur LOCO atas $26.640$ titik waktu menghasilkan akurasi LDA \textbf{$75{,}5\%$} ($20.103/26.640$ prediksi benar). Sebaran warna sel di luar diagonal utama secara jelas memvisualisasikan sifat progresif pembusukan daging: hampir seluruh misklasifikasi hanya bergeser satu tingkat di antara kelas berdekatan (\textit{Excellent} vs \textit{Good}, atau \textit{Acceptable} vs \textit{Spoiled}) tanpa loncatan ekstrem dari segar ke busuk penuh \cite{wijaya2019}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/gui_page5_cm_calibration_zoom.png}
+    \caption{Tampilan \textbf{Matriks klasifikasi} 14 kelas pada \textit{Kalibrasi bahan kimia} dalam mode \textbf{Perbesar grafik} beserta \textit{tooltip} kursor.}
+    \label{fig:gui_p5_cm_cal}
+\end{figure}
+
+Sementara itu, Gambar~\ref{fig:gui_p5_cm_cal} menampilkan matriks konfusi $14 \times 14$ untuk seluruh senyawa \textit{Calibration Chemicals} dalam mode jendela dialog \textit{Perbesar grafik} yang dilengkapi pembacaan \textit{tooltip} interaktif per sel matriks. Garis diagonal biru pekat mengonfirmasi performa hampir sempurna di dalam \textit{Batch 1} (\textbf{$98{,}5\%$}, $204/207$ prediksi tepat sasaran di 5-fold CV), yang langsung kontras apabila model tersebut diterapkan langsung ke data uji \textit{Batch 2} empat bulan kemudian (April 2022) di mana akurasi anjlok hingga \textbf{$8{,}3\%$} ($7{,}8\%$ pada protokol skrip Bab 5) akibat ketidakcocokan ruang fitur tergeser \cite{vergara2012}.
+
+\section{Hasil dan Pembahasan Studi Kasus Proyek P1--P8}
+Delapan proyek studi kasus lanjutan (P1--P8) dirangkum dan dijalankan langsung pada Halaman 6 GUI \textit{E-Nose Signal Lab}. Masing-masing studi kasus menguji hipotesis DSP spesifik terhadap masalah instrumentasi riil.
+
+\subsection{P1 --- Penyaringan Pembusukan Daging (\textit{Beef Cuts})}
+Proyek P1 mengevaluasi kompromi antara kestabilan akurasi LOCO 12 potongan daging dan ketepatan waktu transisi mikrobiologis (\textit{Total Viable Count}, TVC pada potongan tenderloin: $301{,}0$, $661{,}0$, dan $901{,}0$\,menit) lintas delapan rantai filter \cite{wijaya2019,gustafsson1996}. Hasil visual dan tabel metriknya disajikan pada Gambar~\ref{fig:p1}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/gui_page6_p1_beef.png}
+    \caption{Hasil Proyek P1: rantai filter dan ketepatan waktu transisi TVC pada daging sapi.}
+    \label{fig:p1}
+\end{figure}
+
+Pada Gambar~\ref{fig:p1}, grafik kanan atas menampilkan trace \texttt{Tenderloin MQ135} dan secara visual menunjukkan bagaimana kurva jingga \texttt{Butter causal} tertinggal ke kanan relatif terhadap kurva biru fasa-nol \texttt{Med5->SG(15,2)} di setiap lereng turun. Diagram batang di kanan bawah mengonfirmasi hal tersebut secara kuantitatif lewat metrik rata-rata galat waktu absolut $|dt|$: rantai \texttt{SG(15,2)}, \texttt{Butter LP ZP}, dan \texttt{Med5->SG(15,2)} konsisten pada rentang terbaik $214{,}4\text{--}216{,}6$\,menit dengan seluruh $36/36$ transisi terdeteksi dan akurasi LOCO $75{,}5\%\text{--}75{,}6\%$. Sebaliknya, \texttt{MA M=61} melebar ke $224{,}9$\,menit akibat pengkaburan tepi dan \texttt{Butter LP causal} membengkakkan galat waktu ke \textbf{$260{,}7$\,menit} dengan pergeseran bias sistematis \textit{signed dt} $-143{,}2$\,menit \cite{gustafsson1996,wijaya2019}.
+
+\subsection{P2 --- Pemalsuan Daging \& Efek Dither (\textit{Pork})}
+Proyek P2 membuktikan perbedaan antara validasi acak dan validasi kelompok replikat fisik (\textit{Replicate-Block CV}) serta menguji pengaruh injeksi \textit{dither} ($\sigma \in [0{,}00,\,3{,}00]$ hitungan ADC) pada sinyal berkuantisasi integer \cite{sarno2020}, seperti ditunjukkan pada Gambar~\ref{fig:p2}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/gui_page6_p2_pork.png}
+    \caption{Hasil Proyek P2: perbandingan CV blok replikat vs acak serta efek \textit{dither} pada pemalsuan daging.}
+    \label{fig:p2}
+\end{figure}
+
+Diagram batang kanan bawah Gambar~\ref{fig:p2} membuktikan adanya kebocoran pada pembagian acak 5-fold yang memberi skor $91{,}4\%$ LDA (vs \textit{Replicate-Block} $85{,}1\%$) dan $85{,}5\%$ $k$-NN (vs $73{,}0\%$). Sementara itu, grafik garis kanan atas memperlihatkan kurva akurasi injeksi \textit{dither} aditif vs re-kuantisasi: fitur penuh waktu (\textit{Time Add} dan \textit{Time ReQ}) bertahan stabil di sekitar $91{,}4\%$ hingga $89{,}0\%$ pada $\sigma = 3{,}0$, sedangkan fitur integral kasar berdimensi rendah ($5/\mathrm{kanal}$) yang sangat rentan terhadap kebuntuan kuantisasi anak tangga justru mengalami perbaikan akurasi dari \textbf{$65{,}5\%$} ($\sigma = 0{,}00$) naik menjadi \textbf{$68{,}6\%$} pada $\sigma = 3{,}00$ karena \textit{dither} memecah anak tangga diskret secara linier \cite{sarno2020}.
+
+\subsection{P3 --- Keputusan Cepat 30 Detik (\textit{Mixed Explosives})}
+Proyek P3 meneliti apakah klasifikasi uap peledak dapat diputuskan dalam jendela observasi pendek $T_{\mathrm{obs}} = 30$\,detik tanpa harus menunggu selesainya seluruh 300 detik reaksi sensor \cite{fonollosa2015}. Profil kurva $T_{\mathrm{obs}}$ dan sinyal terkompensasi tersaji pada Gambar~\ref{fig:p3}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/gui_page6_p3_explosives.png}
+    \caption{Hasil Proyek P3: kurva akurasi keputusan cepat $T_{\mathrm{obs}}$ dengan kompensasi orde-1.}
+    \label{fig:p3}
+\end{figure}
+
+Pada panel kiri bawah Gambar~\ref{fig:p3}, ringkasan teks memperlihatkan estimasi konstanta waktu rata-rata lintas lipatan latih (\textit{fold-safe}) untuk enam kanal MOX yakni $[12{,}0;\, 6{,}0;\, 6{,}0;\, 12{,}0;\, 12{,}0;\, 6{,}0]$\,s. Grafik kanan bawah (\texttt{Sample expl\_003 MOX4}) menampakkan sinyal mentah abu-abu yang merangkak naik lambat, sementara kurva biru hasil dekonvolusi orde-1 $\hat{c}(t)$ melonjak seketika mendekati nilai puncak pada detik ke-$10$ lalu melandai tunak melewati titik pembacaan \textit{tooltip} $(41{,}0,\, 328)$. Efek percepatan informasi transien tersebut tecermin pada grafik kanan atas: kurva biru \textit{Compensated LDA} langsung menanjak mengungguli kurva putus-putus abu-abu \textit{Measured LDA}, mendongkrak akurasi pada $T_{\mathrm{obs}}=30$\,s dari $55{,}2\%$ menjadi \textbf{$59{,}0\%$}, menyamai tingkat performa observasi mentah berdurasi empat kali lebih lama ($T_{\mathrm{obs}}=120$\,s: $59{,}3\%$) \cite{fonollosa2015}.
+
+\subsection{P4 --- Segmentasi Otomatis \& Regresi Konsentrasi (\textit{Polymer Array})}
+Proyek P4 menguji apakah segmentasi siklus paparan secara otomatis mampu menyingkirkan ambiguitas fase tanpa anotasi manual lalu memprediksi jenis uap dan $\log_{10}$ konsentrasinya pada 56 kanal polimer \cite{lonergan1996,savgol1964}, seperti ditunjukkan Gambar~\ref{fig:p4}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/gui_page6_p4_polymer.png}
+    \caption{Hasil Proyek P4: penyelarasan blok siklus \textit{xcorr} dan regresi konsentrasi $\log_{10}$ pada larik polimer.}
+    \label{fig:p4}
+\end{figure}
+
+Grafik kanan atas Gambar~\ref{fig:p4} memetakan 36 siklus \textit{xcorr} hasil pemurnian 23 deteksi \textit{onset} SG (lingkaran merah di dasar tiap pulsa \texttt{IDA1-S1}) yang selanjutnya diselaraskan berdasarkan pergeseran fase optimal ($\phi_0 = 37$) menjadi tepat 47 siklus di 4 blok konsentrasi ($[15, 25, 35, 45]$). Ringkasan di kiri bawah membuktikan dampak penyelarasan fase tersebut: akurasi LDA 4-fold klasifikasi uap melonjak dari $68{,}9\% \pm 21{,}3\%$ menjadi \textbf{$89{,}3\% \pm 13{,}2\%$}. Selanjutnya, sebaran regresi Ridge pada grafik kanan bawah (\textit{Phase-Aligned True vs Predicted Log10 Conc.}) menampilkan korelasi monoton yang jelas pada keempat blok warna sehingga menghasilkan $R^2_{\text{within}} = 0{,}741$ serta uji generalisasi lintas-blok $R^2_{\text{cross-block}} = 0{,}599$ ($\mathrm{RMSE} = 0{,}295$\,dekade logaritmik) \cite{lonergan1996}.
+
+\subsection{P5 --- Modulasi Termal Tangga (\textit{Staircase OB})}
+Proyek P5 menganalisis respons 30 sensor pada dataset \textit{Staircase OB} bukan sebagai fungsi waktu biasa, melainkan sebagai fungsi berurutan terhadap 15 tingkat modulasi tegangan pemanas antara $2{,}6$\,V hingga $5{,}4$\,V \cite{marco2012}. Hasil visualnya terlihat pada Gambar~\ref{fig:p5}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/gui_page6_p5_ob.png}
+    \caption{Hasil Proyek P5: sinyal modulasi termal tangga dan perbandingan akurasi fitur $d/dV$ SG vs DFT.}
+    \label{fig:p5}
+\end{figure}
+
+Kurva kanan atas Gambar~\ref{fig:p5} (\texttt{Sample OB\_000}) memperlihatkan profil khas lonceng termokimia sensor \texttt{S01}, \texttt{S02}, dan \texttt{S03}: sensitivitas katalitik rendah di bawah $3{,}0$\,V, memuncak tajam di daerah operasi $3{,}7$--$4{,}0$\,V ($\approx 0{,}33$ pada \texttt{S01/S02}), lalu melandai kembali hingga $5{,}4$\,V karena desorpsi berlebih. Ketika kurva tegangan tersebut diturunkan memakai filter \textit{Savitzky--Golay} ($d/dV$), grafik batang 9-fold CV di kanan bawah mencatat skor sempurna \textbf{$100{,}0\%$} pada LDA ($99/99$) sekaligus menaikkan performa $k$-NN hingga $99{,}0\%$, sementara deskriptor spektral \textit{DFT Hann K=8} juga mencapai hasil amat tinggi yakni $99{,}0\%$ LDA dan $97{,}0\%$ $k$-NN \cite{savgol1964,harris1978}.
+
+\subsection{P6 --- Kompensasi Drift Lintas-Batch (\textit{Calibration})}
+Proyek P6 mengimplementasikan protokol kalibrasi lintas-musim dari \textit{Batch Dec-2021} ke \textit{Batch Apr-2022} yang dievaluasi secara ketat hanya pada 13 senyawa kimia uji di luar satu senyawa kalibrasi referensi \cite{vergara2012,rousseeuw1987}. Hasil evaluasi peringkat referensi dan kompensasinya ditunjukkan pada Gambar~\ref{fig:p6}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/gui_page6_p6_drift.png}
+    \caption{Hasil Proyek P6: peringkat skor \textit{silhouette} antar-\textit{batch} dan perbandingan kompensasi \textit{drift} lintas-\textit{batch}.}
+    \label{fig:p6}
+\end{figure}
+
+Gambar~\ref{fig:p6} membuktikan bahwa pemilihan gas referensi menentukan keberhasilan koreksi vektor pergeseran (\textit{additive shift correction}) antar-\textit{batch}. Menggunakan gas ber-\textit{silhouette} paling rendah pada konfigurasi uji ini yaitu \texttt{ethanol} ($s = 0{,}146$), pergeseran aditif bersama mampu mendongkrak akurasi $k$-NN 13 kelas uji dari $37{,}1\%$ (tanpa kompensasi) naik signifikan menuju \textbf{$45{,}8\%$} dengan pra-pemrosesan Hampel dan \textbf{$46{,}9\%$} memakai Median-7. Sebaliknya, penggunaan \texttt{tetrachloroethylene} ($s = 0{,}433$) sebagai referensi kalibrasi justru menyuntikkan vektor offset anomali khusus gas tersebut ke seluruh senyawa lain dan menjatuhkan akurasi LDA hingga hanya \textbf{$8{,}9\%$} \cite{vergara2012,rousseeuw1987}.
+
+\subsection{P7 --- Regresi Ganda \& Stress Test (\textit{NH$_3$/H$_2$})}
+Proyek P7 tidak hanya menyajikan estimasi konsentrasi simultan regresi Ridge LOO pada campuran amonia dan hidrogen, tetapi juga menguji ketahanan model lewat simulasi injeksi derau acak serta \textit{gain drift} ($\pm 20\%$) dalam 10 \textit{random seed} uji ketahanan, seperti tergambar pada Gambar~\ref{fig:p7}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/gui_page6_p7_nh3h2.png}
+    \caption{Hasil Proyek P7: kurva uji ketahanan derau/drift dan regresi prediksi vs aktual $\mathrm{NH}_3/\mathrm{H}_2$.}
+    \label{fig:p7}
+\end{figure}
+
+Terlihat pada Gambar~\ref{fig:p7} bahwa selain capaian regresi awal yang akurat ($\mathrm{NH}_3$: $R^2=0{,}9659$, $\mathrm{RMSE}=18{,}52$\,ppm dengan interval prediksi $\mathrm{PI}=\pm 32{,}7$\,ppm; $\mathrm{H}_2$: $R^2=0{,}9884$, $\mathrm{RMSE}=10{,}86$\,ppm dengan $\mathrm{PI}=\pm 19{,}4$\,ppm), grafik kurva ketahanan menampakkan asimetri kritis gangguan sensor. Gangguan derau acak putih berkekuatan $20\%$ pada sinyal hanya menaikkan galat prediksi rata-rata ke $\mathrm{RMSE} = 42{,}8$\,ppm karena derau acak saling teredam oleh penjumlahan berbobot banyak kanal dalam vektor Ridge. Sebaliknya, pergeseran penguatan deterministik (\textit{gain drift} $+20\%$) melencengkan bias seluruh sensor searah sehingga memicu keruntuhan galat hingga \textbf{$\mathrm{RMSE} = 154{,}0$\,ppm} ($>3{,}5\times$ lebih berbahaya daripada derau acak berkekuatan sama) \cite{marco2012,fonollosa2015}.
+
+\subsection{P8 --- Fusi MOS Tak Seragam + NIR (\textit{Fruit/Vegetable})}
+Proyek P8 menggabungkan dua modalitas fisik yang berbeda karakteristik pencuplikannya---tiga kanal kimia MOS dengan waktu logging sangat tidak teratur serta enam kanal reflektansi optik Near-Infrared \texttt{AS7263}---untuk mengklasifikasikan tingkat kematangan pada 69 buah fisik ($1.033$ titik pengamatan) dalam skema 5-fold \textit{GroupKFold} \cite{huang2017}. Hasil segmentasi sesi dan peningkatan akurasi fusinya tampak pada Gambar~\ref{fig:p8}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/gui_page6_p8_fruit.png}
+    \caption{Hasil Proyek P8: selang waktu $\Delta t$ sesi MOS \texttt{Apple1} dan perbandingan akurasi fusi MOS+NIR 5-fold \textit{GroupKFold}.}
+    \label{fig:p8}
+\end{figure}
+
+Grafik kanan atas Gambar~\ref{fig:p8} pada spesimen acuan \texttt{Apple1} menampilkan profil lonjakan interval waktu $\Delta t$ yang memisah jauh di atas ambang jeda $>30$\,menit, menandai pemisahan rata-rata $12{,}6$ sesi pengukuran terpisah per buah selama masa penyimpanan berhari-hari. Grafik batang kanan bawah membuktikan manfaat komplementer fusi multikanal: saat dievaluasi tanpa kebocoran antar-buah (\textit{GroupKFold}), fitur sensor bau MOS saja menghasilkan akurasi LDA $66{,}9\%$ dan spektroskopi NIR saja mencapai $73{,}3\%$. Penyelarasan fitur per segmen sesi MOS berpadu dengan kanal optik NIR (\textit{Session-Segmented Fusion}) mengerek kinerja LDA menembus \textbf{$75{,}9\%$}, sedangkan mode \textit{Global Fusion} mencapai kinerja klasifikasi tertinggi pada proyek ini sebesar \textbf{$80{,}9\%$} melalui pengklasifikasi $k$-NN \cite{huang2017}.
+
+% ==============================================================================
+% BAB V SIMPULAN DAN SARAN
+% ==============================================================================
+\chapter{SIMPULAN DAN SARAN}
+
+\section{Simpulan}
+Berdasarkan perancangan algoritma dari prinsip pertama, pembangunan aplikasi hibrida Python--Rust (\texttt{PyO3}) dengan antarmuka interaktif QML, serta pengujian sistematis terhadap delapan dataset \textit{Electronic Nose} publik dan 15 rujukan literatur internasional, dapat ditarik simpulan sebagai berikut:
+\begin{enumerate}
+    \item Evaluasi pembelajaran mesin berprinsip validasi silang acak pada sinyal seri waktu \textit{E-Nose} memicu ilusi kinerja tinggi akibat kebocoran data (\textit{Beef} $99{,}5\%\text{--}99{,}8\%$, \textit{Pork} $91{,}4\%$), sedangkan pembagian berbasis entitas fisik yang jujur menghasilkan estimasi generalisasi riil yakni \textit{LOCO Beef} $75{,}5\%$ LDA ($20.103/26.640$), \textit{Replicate-Block Pork} $85{,}1\%$ LDA, dan \textit{GroupKFold Fruit} $75{,}9\%\text{--}80{,}9\%$.
+    \item Keselarasan perancangan algoritma DSP dengan fisika transduktor terbukti krusial secara kuantitatif: penyaringan fasa-nol (\texttt{filtfilt}) bersama \textit{Savitzky--Golay} menjaga ketepatan waktu transisi mikroba pembusukan daging ($|dt| = 214{,}4\text{--}216{,}6$\,menit vs keterlambatan $260{,}7$\,menit pada IIR kausal), ekstraksi 16-bin DFT mengangkat LDA \textit{Mixed Explosives} dari $59{,}3\%$ menjadi \textbf{$71{,}2\%$}, serta kompensasi invers orde-1 memungkinkan akurasi keputusan 30 detik yang menyamai observasi 120 detik tanpa kompensasi.
+    \item Diagnostik anomali spesifik berhasil teridentifikasi dan tertangani pada tiap dataset: $14{,}77\%$ pengulangan \textit{sample-and-hold} pada \textit{Calibration} terdeteksi oleh Welch PSD; batas kegagalan Hampel tepat di tepi langkah $950\to 540$ teratasi dengan kaskade Median $k=7$; kalibrasi berbasis gas ber-\textit{silhouette} rendah (\texttt{ethanol}) menaikkan akurasi lintas-\textit{batch} $k$-NN ke $45{,}8\%\text{--}46{,}9\%$; serta fusi MOS tersegmentasi dan NIR AS7263 mengungguli kedua modalitas tunggal.
+    \item Ekstensi Rust \textit{zero-copy} \texttt{enose\_dsp} menghadirkan percepatan komputasi hingga \textbf{$135{,}38\times$} pada filter Hampel ($93{,}220\to 0{,}689$\,ms) dan \textbf{$75{,}17\times$} pada filter Median dengan kesetaraan numerik penuh ($<10^{-5}$) di atas \textbf{72 test \texttt{pytest}} dan \textbf{14 unit test Rust} serta terpadu di aplikasi desktop \textit{E-Nose Signal Lab}.
+\end{enumerate}
+
+\section{Saran}
+Untuk pengembangan riset instrumentasi dan perangkat lunak selanjutnya, beberapa saran teknis yang diajukan meliputi:
+\begin{enumerate}
+    \item Pada permasalahan kompensasi \textit{drift} lintas-\textit{batch} berjarak waktu berbulan-bulan (P6), disarankan mengkaji metode adaptasi subruang kovariansi multivariat seperti \textit{Transfer Component Analysis} (TCA), \textit{Direct Standardization}, maupun penyelarasan berbasis ensambel lintas-domain \cite{vergara2012} agar performa LDA lintas-\textit{batch} meningkat melampaui model koreksi offset aditif sederhana.
+    \item Pada pemrosesan awal sinyal bercacat campuran antara undak langkah curam dan lonjakan \textit{dropout} tajam, direkomendasikan merangkai filter Median ($k=5\text{--}7$) sebagai tahap pertama sebelum filter Hampel guna mencegah pembengkakan estimator MAD di sekitar tepi step.
+    \item Pada sisi kompilasi antarmuka biner native, crate \texttt{enose-gui} berbasis \texttt{cxx-qt} telah diselaraskan propertinya dengan \texttt{Main.qml} (termasuk komponen \textit{Matriks klasifikasi}); tahap berikutnya cukup memasang Qt 6 C++ SDK dan \texttt{qmake} pada mesin target apabila dibutuhkan kompilasi executable C++/Rust tunggal secara penuh di samping distribusi PySide6 yang tersedia pada repositori \RepoGitHub{}.
+\end{enumerate}
+
+% ==============================================================================
+% DAFTAR PUSTAKA (15 JURNAL INTERNASIONAL TERVERIFIKASI)
+% ==============================================================================
+\begin{thebibliography}{15}
+\addcontentsline{toc}{chapter}{DAFTAR PUSTAKA}
+
+\bibitem{persaud1982} K. Persaud and G. Dodd, ``Analysis of discrimination mechanisms in the mammalian olfactory system using a model nose,'' \textit{Nature}, vol. 299, no. 5881, pp. 352--355, 1982.
+
+\bibitem{gardner1994} J. W. Gardner and P. N. Bartlett, ``A brief history of electronic noses,'' \textit{Sensors and Actuators B: Chemical}, vol. 18, no. 1--3, pp. 211--220, 1994.
+
+\bibitem{marco2012} S. Marco and A. Guti\'errez-G\'alvez, ``Signal and Data Processing for Machine Olfaction and Chemical Sensing: A Review,'' \textit{IEEE Sensors Journal}, vol. 12, no. 11, pp. 3189--3214, 2012.
+
+\bibitem{savgol1964} A. Savitzky and M. J. E. Golay, ``Smoothing and differentiation of data by simplified least squares procedures,'' \textit{Analytical Chemistry}, vol. 36, no. 8, pp. 1627--1639, 1964.
+
+\bibitem{pearson2002} R. K. Pearson, ``Outliers in process modeling and identification,'' \textit{IEEE Transactions on Control Systems Technology}, vol. 10, no. 1, pp. 55--63, 2002.
+
+\bibitem{welch1967} P. D. Welch, ``The Use of Fast Fourier Transform for the Estimation of Power Spectra: A Method Based on Time Averaging Over Short, Modified Periodograms,'' \textit{IEEE Transactions on Audio and Electroacoustics}, vol. 15, no. 2, pp. 70--73, 1967.
+
+\bibitem{harris1978} F. J. Harris, ``On the use of windows for harmonic analysis with the discrete Fourier transform,'' \textit{Proceedings of the IEEE}, vol. 66, no. 1, pp. 51--83, 1978.
+
+\bibitem{gustafsson1996} F. Gustafsson, ``Determining the initial states in forward-backward filtering,'' \textit{IEEE Transactions on Signal Processing}, vol. 44, no. 4, pp. 988--992, 1996.
+
+\bibitem{rousseeuw1987} P. J. Rousseeuw, ``Silhouettes: a graphical aid to the interpretation and validation of cluster analysis,'' \textit{Journal of Computational and Applied Mathematics}, vol. 20, pp. 53--65, 1987.
+
+\bibitem{wijaya2019} D. R. Wijaya, R. Sarno, and E. Zulaika, ``Noise filtering framework for electronic nose signals: An application for beef quality monitoring,'' \textit{Computers and Electronics in Agriculture}, vol. 157, pp. 305--321, 2019.
+
+\bibitem{sarno2020} R. Sarno, K. Triyana, S. I. Sabilla, D. R. Wijaya, D. Sunaryono, and C. Fatichah, ``Detecting Pork Adulteration in Beef for Halal Authentication Using an Optimized Electronic Nose System,'' \textit{IEEE Access}, vol. 8, pp. 221700--221711, 2020.
+
+\bibitem{fonollosa2015} J. Fonollosa, S. Sheik, R. Huerta, and S. Marco, ``Reservoir computing compensates slow response of chemosensor arrays exposed to fast varying gas concentrations in continuous monitoring,'' \textit{Sensors and Actuators B: Chemical}, vol. 215, pp. 618--629, 2015.
+
+\bibitem{lonergan1996} M. C. Lonergan, E. J. Severin, B. J. Doleman, S. A. Beaber, R. H. Grubbs, and N. S. Lewis, ``Array-Based Vapor Sensing Using Chemically Sensitive, Carbon Black--Polymer Resistors,'' \textit{Chemistry of Materials}, vol. 8, no. 9, pp. 2298--2312, 1996.
+
+\bibitem{vergara2012} A. Vergara, S. Vembu, T. Ayhan, M. A. Ryan, M. L. Homer, and R. Huerta, ``Chemical gas sensor drift compensation using classifier ensembles,'' \textit{Sensors and Actuators B: Chemical}, vol. 166--167, pp. 320--329, 2012.
+
+\bibitem{huang2017} L. Huang, L. Meng, N. Zhu, and D. Wu, ``A primary study on forecasting the days before decay of peach fruit using near-infrared spectroscopy and electronic nose techniques,'' \textit{Postharvest Biology and Technology}, vol. 133, pp. 104--112, 2017.
+
+\end{thebibliography}
+
+\end{document}
